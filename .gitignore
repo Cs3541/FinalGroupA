@@ -46,3 +46,11 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# us related (oops)
+/.dart_tool/package_config.json
+/.dart_tool/version
+/build/reports/problems/problems-report.html
+*.swift
+build/reports/problems/problems-report.html
+.dart_tool/package_config.json
