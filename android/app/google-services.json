@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "840321216009",
+    "project_id": "awesomejobs",
+    "storage_bucket": "awesomejobs.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:840321216009:android:4051d690aa2074673012d8",
+        "android_client_info": {
+          "package_name": "com.example.awesomejobs"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDg2dUHzyouMCsrgPWdTTqxx5JNzLdFxoo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
