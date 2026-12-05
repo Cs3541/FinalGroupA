@@ -16,8 +16,6 @@ class _MainNavigationScreenState
 
   final List<Widget> _screens = const [
     HomeScreen(),
-    CityComparisonScreen(),
-    SoundScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -41,14 +39,6 @@ class _MainNavigationScreenState
           BottomNavigationBarItem(
             icon: Icon(Icons.home),
             label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.location_city),
-            label: 'Cities',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.music_note),
-            label: 'Sound',
           ),
         ],
       ),
