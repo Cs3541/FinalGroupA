@@ -40,6 +40,11 @@ class _MainNavigationScreenState
             icon: Icon(Icons.home),
             label: 'Home',
           ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.location_city),
+            label: 'Cities',
+          ),
         ],
       ),
     );
