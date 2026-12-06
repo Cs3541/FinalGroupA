@@ -14,10 +14,10 @@ class CareerGoalsScreen extends StatefulWidget {
 class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
   final CareerGoalsPresenter _careerGoalsPresenter = CareerGoalsPresenter();
   bool _isLoading = true;
-  String? _selectedCourseFilter;
+  // String? _selectedGoalFilter;
   // my beautiful custom code
   String? selectedCompletionFilter;
-  final List<String> _completedAssignmentStates = ["Completed", "Incomplete"];
+  final List<String> _completedGoalStates = ["Completed", "Incomplete"];
   String? _newAssignmentCourse;
   List<String> _courseNames = [];
 
@@ -28,11 +28,10 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
   }
 
   Future<void> _loadData() async {
-    await _assignmentPresenter.loadAssignments();
-    await _coursePresenter.loadCourses();
+    //await _careerGoalsPresenter.loadAssignments();
     setState(() {
       _isLoading = false;
-      _courseNames = _coursePresenter.courses.map((c) => c.name).toList();
+      _courseNames = _careerGoalsPresenter.goals.map((c) => c.name).toList();
     });
   }
 
