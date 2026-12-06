@@ -85,7 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 131, 119, 240),
+      backgroundColor: Colors.white,
 
       appBar: AppBar(
         title: const Text('Login'),
@@ -113,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 TextField(
                   controller: _emailController,
-                  style: const TextStyle(color: Colors.white),
+                  style: const TextStyle(color:  Color.fromARGB(255, 131, 119, 240)),
                   decoration: const InputDecoration(
                     labelText: 'Email',
                     border: OutlineInputBorder(),
@@ -152,10 +152,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: const Text('Login'),
                 ),
 
-                OutlinedButton(
+                TextButton(
                   onPressed: _handleGuestLogin,
                   child: const Text('Continue as Guest'),
                 ),
+
+                const SizedBox(height: 10),
 
                 TextButton(
                   onPressed: () {
@@ -170,6 +172,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     "Don't have an account? Sign up",
                   ),
                 ),
+
                 TextButton(
                   onPressed: _handleForgotPassword,
                   child: const Text('Forgot Password?'),
@@ -177,9 +180,9 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
-        ],
-      )
-    ),
-      );
-    }
+          ],
+        )
+      ),
+    );
   }
+}
