@@ -14,12 +14,10 @@ class CareerGoalsScreen extends StatefulWidget {
 class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
   final CareerGoalsPresenter _careerGoalsPresenter = CareerGoalsPresenter();
   bool _isLoading = true;
-  // String? _selectedGoalFilter;
-  // my beautiful custom code
   String? selectedCompletionFilter;
   final List<String> _completedGoalStates = ["Completed", "Incomplete"];
-  String? _newAssignmentCourse;
-  List<String> _courseNames = [];
+  String? _newCareerGoalTitle;
+  List<String> _goalNames = [];
 
   @override
   void initState() {
@@ -28,16 +26,17 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
   }
 
   Future<void> _loadData() async {
-    //await _careerGoalsPresenter.loadAssignments();
     setState(() {
       _isLoading = false;
-      _courseNames = _careerGoalsPresenter.goals.map((c) => c.name).toList();
+      _goalNames = _careerGoalsPresenter.careerGoals
+          .map((c) => c.title)
+          .toList();
     });
   }
 
   void _showAddAssignmentDialog() {
     String newAssignmentTitle = "";
-    _newAssignmentCourse = _courseNames.isNotEmpty ? _courseNames.first : null;
+    _newAssignmentCourse = _goalNames.isNotEmpty ? _goalNames.first : null;
 
     showDialog(
       context: context,

@@ -4,13 +4,11 @@ import "package:firebase_database/firebase_database.dart";
 class CareerGoal {
   String title;
   String description;
-  String id;
   bool isCompleted;
 
   CareerGoal({
     required this.title,
     required this.description,
-    required this.id,
     required this.isCompleted,
   });
 
@@ -35,7 +33,6 @@ class CareerGoal {
           CareerGoal(
             title: value["title"],
             description: value["description"],
-            id: value["id"],
             isCompleted: value["isCompleted"],
           ),
         );
