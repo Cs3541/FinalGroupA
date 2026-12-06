@@ -16,6 +16,16 @@ class _MainNavigationScreenState
 
   final List<Widget> _screens = const [
     HomeScreen(),
+
+    Center(
+      child: Text(
+        'City Comparison Screen',
+        style: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    ),
   ];
 
   void _onItemTapped(int index) {
