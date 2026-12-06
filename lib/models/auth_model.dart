@@ -18,6 +18,15 @@ class AuthModel{
       }
     }
 
+    Future<String?> loginAsGuest() async {
+    try {
+      await _auth.signInAnonymously();
+      return null;
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
   Future<String?> signUp(String email, String password) async {
     try {
       //await _auth.createUserWithEmailAndPassword(

@@ -32,6 +32,18 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  void _handleGuestLogin() async {
+    final error = await _presenter.loginAsGuest();
+
+    if (!mounted) return;
+
+    if (error != null) {
+      setState(() {
+        _errorMessage = error;
+      });
+    }
+  }
+
   void _handleForgotPassword() async {
     final email = _emailController.text.trim();
 
@@ -61,6 +73,13 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -131,6 +150,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 ElevatedButton(
                   onPressed: _handleLogin,
                   child: const Text('Login'),
+                ),
+
+                OutlinedButton(
+                  onPressed: _handleGuestLogin,
+                  child: const Text('Continue as Guest'),
                 ),
 
                 TextButton(
