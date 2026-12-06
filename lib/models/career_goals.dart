@@ -2,14 +2,17 @@ import "package:firebase_auth/firebase_auth.dart";
 import "package:firebase_database/firebase_database.dart";
 
 class CareerGoal {
-  // title of career goal
   String title;
-  // description
   String description;
-  // id
   String id;
-  // false by default. Crosses off once completed. So hype.
   bool isCompleted;
+
+  CareerGoal({
+    required this.title,
+    required this.description,
+    required this.id,
+    required this.isCompleted,
+  });
 
   static final _db = FirebaseDatabase.instance.ref();
   static final _auth = FirebaseAuth.instance;
@@ -58,15 +61,16 @@ class CareerGoal {
     List<CareerGoal> currentCareerGoals,
   ) async {
     final userId = _auth.currentUser?.uid;
-    if (userId == null || index < 0 || index >= currentCareerGoals.length)
+    if (userId == null || index < 0 || index >= currentCareerGoals.length) {
       return;
+    }
 
     final snapshot = await _db.child("users/$userId/careerGoals").get();
     if (snapshot.exists) {
       final data = Map<String, dynamic>.from(snapshot.value as Map);
       final entry = data.entries.elementAt(index);
       final ref = _db.child("users/$userId/careerGoals/${entry.key}");
-      final updatedStatus = !currentAssignments[index].isCompleted;
+      final updatedStatus = !currentCareerGoals[index].isCompleted;
       await ref.update({"isCompleted": updatedStatus});
     }
   }
@@ -77,8 +81,7 @@ class CareerGoal {
     List<CareerGoal> currentGoals,
   ) async {
     final userId = _auth.currentUser?.uid;
-    if (userId == null || index < 0 || index >= currentAssignments.length)
-      return;
+    if (userId == null || index < 0 || index >= currentGoals.length) return;
 
     final snapshot = await _db.child("users/$userId/careerGoals").get();
     if (snapshot.exists) {
