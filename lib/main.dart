@@ -6,7 +6,11 @@ import 'firebase_options.dart';
 import 'views/login_screen.dart';
 import 'views/main_navigation_screen.dart';
 
+// used to create unique id's upon creation of a careerGoal so I can ID search instead of indexing, which I trust more
+import 'package:uuid/uuid.dart';
+
 void main() async {
+  const uuid = Uuid();
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);

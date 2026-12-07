@@ -1,7 +1,11 @@
+import 'package:uuid/uuid.dart';
+
 import '../models/career_goals.dart';
 
 class CareerGoalsPresenter {
   final List<CareerGoal> _careerGoals = [];
+
+  final uuid = Uuid();
 
   List<CareerGoal> get careerGoals => _careerGoals;
 
@@ -17,13 +21,15 @@ class CareerGoalsPresenter {
     String description,
     bool isLongTerm,
   ) async {
-    await CareerGoal.addCareerGoal(title, description, isLongTerm);
+    String id = uuid.v4();
+    await CareerGoal.addCareerGoal(title, description, isLongTerm, id);
     _careerGoals.add(
       CareerGoal(
         title: title,
         description: description,
         isCompleted: false,
         isLongTerm: isLongTerm,
+        id: id,
       ),
     );
   }
@@ -47,7 +53,7 @@ class CareerGoalsPresenter {
   }
 
   Future<void> renameCareerGoal(int index, String title) async {
-    await CareerGoal.renameGoal(index, title, _careerGoals);
+    await CareerGoal.renameGoal(index, _careerGoals, title);
     _careerGoals[index].title = title;
   }
 
