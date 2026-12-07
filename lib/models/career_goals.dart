@@ -33,28 +33,23 @@ class CareerGoal {
     } catch (e) {
       return [];
     }
-    final List<CareerGoal> careerGoals = [];
+    final List<CareerGoal> careerGoals = snapshot.docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      return CareerGoal(
+        title: data["title"],
+        description: data["description"],
+        isCompleted: data["isCompleted"],
+        isLongTerm: data["isLongTerm"],
+        id: data["id"],
+      );
+    }).toList();
 
-    if (snapshot != null) {
-      final data = Map<String, dynamic>.from(snapshot as Map);
-      data.forEach((key, value) {
-        careerGoals.add(
-          CareerGoal(
-            title: value["title"],
-            description: value["description"],
-            isCompleted: value["isCompleted"],
-            isLongTerm: value["isLongTerm"],
-            id: value["id"],
-          ),
-        );
-      });
-    }
     return careerGoals;
   }
 
   static Future<void> addCareerGoal(
     String title,
-    String courseName,
+    String description,
     bool isLongTerm,
     String id,
   ) async {
@@ -68,7 +63,7 @@ class CareerGoal {
         .collection("careerGoals");
     await newRef.add({
       "title": title,
-      "courseName": courseName,
+      "description": description,
       "isCompleted": false,
       "isLongTerm": isLongTerm,
       "id": id,
@@ -93,8 +88,6 @@ class CareerGoal {
         .doc(id);
     final updatedStatus = !currentCareerGoals[index].isCompleted;
 
-    // offline update
-    currentCareerGoals[index].isCompleted = updatedStatus;
     // database update
     newRef.update({"isCompleted": updatedStatus});
   }
@@ -116,8 +109,6 @@ class CareerGoal {
         .doc(userId)
         .collection("careerGoals")
         .doc(id);
-    // offline update
-    currentCareerGoals[index].title = newTitle;
     // database update
     newRef.update({"title": newTitle});
   }
@@ -138,8 +129,6 @@ class CareerGoal {
         .doc(userId)
         .collection("careerGoals")
         .doc(id);
-    // offline update
-    currentCareerGoals.removeAt(index);
     // database update
     newRef.delete();
   }

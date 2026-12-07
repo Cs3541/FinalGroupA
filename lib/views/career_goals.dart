@@ -30,12 +30,13 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
   }
 
   Future<void> _loadData() async {
+    try {
+      await _careerGoalsPresenter.loadCareerGoals();
+    } catch (e) {
+      debugPrint('Failed to load career goals: $e');
+    }
     setState(() {
       _isLoading = false;
-      /*_goalNames = _careerGoalsPresenter.careerGoals
-          .map((c) => c.title)
-          .toList();
-          */
     });
   }
 
