@@ -17,6 +17,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     HomeScreen(),
     HomeScreen(),
     CareerGoalsScreen(),
+
+    Center(
+      child: Text(
+        'City Comparison Screen',
+        style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+      ),
+    ),
   ];
 
   void _onItemTapped(int index) {

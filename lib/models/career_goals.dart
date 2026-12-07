@@ -1,35 +1,42 @@
 import "package:firebase_auth/firebase_auth.dart";
-import "package:firebase_database/firebase_database.dart";
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_database/firebase_database.dart';
 
 class CareerGoal {
   String title;
   String description;
   bool isCompleted;
   bool isLongTerm;
+  String id;
 
   CareerGoal({
     required this.title,
     required this.description,
     required this.isCompleted,
     required this.isLongTerm,
+    required this.id,
   });
 
-  static final _db = FirebaseDatabase.instance.ref();
+  static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   static final _auth = FirebaseAuth.instance;
   static Future<List<CareerGoal>> fetchCareerGoals() async {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return [];
 
-    DataSnapshot snapshot;
+    QuerySnapshot snapshot;
     try {
-      snapshot = await _db.child("users/$userId/careerGoals").get();
+      snapshot = await _firestore
+          .collection("users")
+          .doc(userId)
+          .collection("careerGoals")
+          .get();
     } catch (e) {
       return [];
     }
     final List<CareerGoal> careerGoals = [];
 
-    if (snapshot.exists) {
-      final data = Map<String, dynamic>.from(snapshot.value as Map);
+    if (snapshot != null) {
+      final data = Map<String, dynamic>.from(snapshot as Map);
       data.forEach((key, value) {
         careerGoals.add(
           CareerGoal(
@@ -37,6 +44,7 @@ class CareerGoal {
             description: value["description"],
             isCompleted: value["isCompleted"],
             isLongTerm: value["isLongTerm"],
+            id: value["id"],
           ),
         );
       });
@@ -48,16 +56,22 @@ class CareerGoal {
     String title,
     String courseName,
     bool isLongTerm,
+    String id,
   ) async {
     final userId = _auth.currentUser?.uid;
+
     if (userId == null) return;
 
-    final newRef = _db.child("users/$userId/careerGoals").push();
-    await newRef.set({
+    final newRef = _firestore
+        .collection("users")
+        .doc(userId)
+        .collection("careerGoals");
+    await newRef.add({
       "title": title,
       "courseName": courseName,
       "isCompleted": false,
       "isLongTerm": isLongTerm,
+      "id": id,
     });
   }
 
@@ -69,15 +83,20 @@ class CareerGoal {
     if (userId == null || index < 0 || index >= currentCareerGoals.length) {
       return;
     }
+    // uses id matching because index matching is bad and for losers
+    String id = currentCareerGoals[index].id;
 
-    final snapshot = await _db.child("users/$userId/careerGoals").get();
-    if (snapshot.exists) {
-      final data = Map<String, dynamic>.from(snapshot.value as Map);
-      final entry = data.entries.elementAt(index);
-      final ref = _db.child("users/$userId/careerGoals/${entry.key}");
-      final updatedStatus = !currentCareerGoals[index].isCompleted;
-      await ref.update({"isCompleted": updatedStatus});
-    }
+    final newRef = _firestore
+        .collection("users")
+        .doc(userId)
+        .collection("careerGoals")
+        .doc(id);
+    final updatedStatus = !currentCareerGoals[index].isCompleted;
+
+    // offline update
+    currentCareerGoals[index].isCompleted = updatedStatus;
+    // database update
+    newRef.update({"isCompleted": updatedStatus});
   }
 
   static Future<void> renameGoal(
