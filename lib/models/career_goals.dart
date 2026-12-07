@@ -101,36 +101,46 @@ class CareerGoal {
 
   static Future<void> renameGoal(
     int index,
-    String title,
-    List<CareerGoal> currentGoals,
+    List<CareerGoal> currentCareerGoals,
+    String newTitle,
   ) async {
     final userId = _auth.currentUser?.uid;
-    if (userId == null || index < 0 || index >= currentGoals.length) return;
-
-    final snapshot = await _db.child("users/$userId/careerGoals").get();
-    if (snapshot.exists) {
-      final data = Map<String, dynamic>.from(snapshot.value as Map);
-      final entry = data.entries.elementAt(index);
-      final ref = _db.child("users/$userId/careerGoals/${entry.key}");
-      final updatedStatus = title;
-      await ref.update({"title": updatedStatus});
+    if (userId == null || index < 0 || index >= currentCareerGoals.length) {
+      return;
     }
+    // uses id matching because index matching is bad and for losers
+    String id = currentCareerGoals[index].id;
+
+    final newRef = _firestore
+        .collection("users")
+        .doc(userId)
+        .collection("careerGoals")
+        .doc(id);
+    // offline update
+    currentCareerGoals[index].title = newTitle;
+    // database update
+    newRef.update({"title": newTitle});
   }
 
   static Future<void> deleteGoal(
     int index,
-    List<CareerGoal> currentAssignments,
+    List<CareerGoal> currentCareerGoals,
   ) async {
     final userId = _auth.currentUser?.uid;
-    if (userId == null || index < 0 || index >= currentAssignments.length)
+    if (userId == null || index < 0 || index >= currentCareerGoals.length) {
       return;
-
-    final snapshot = await _db.child("users/$userId/careerGoals").get();
-    if (snapshot.exists) {
-      final data = Map<String, dynamic>.from(snapshot.value as Map);
-      final entry = data.entries.elementAt(index);
-      final ref = _db.child("users/$userId/careerGoals/${entry.key}");
-      await ref.remove();
     }
+    // uses id matching because index matching is bad and for losers
+    String id = currentCareerGoals[index].id;
+
+    final newRef = _firestore
+        .collection("users")
+        .doc(userId)
+        .collection("careerGoals")
+        .doc(id);
+    // offline update
+    currentCareerGoals.removeAt(index);
+    // database update
+    newRef.delete();
   }
 }
