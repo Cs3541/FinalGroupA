@@ -21,8 +21,7 @@ class CareerGoalsPresenter {
     String description,
     bool isLongTerm,
   ) async {
-    String id = uuid.v4();
-    await CareerGoal.addCareerGoal(title, description, isLongTerm, id);
+    String id = await CareerGoal.addCareerGoal(title, description, isLongTerm);
     _careerGoals.add(
       CareerGoal(
         title: title,

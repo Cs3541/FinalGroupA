@@ -47,27 +47,29 @@ class CareerGoal {
     return careerGoals;
   }
 
-  static Future<void> addCareerGoal(
+  // returns the id of the created CareerGoal so that it can be mirrored by the one used locally
+  static Future<String> addCareerGoal(
     String title,
     String description,
     bool isLongTerm,
-    String id,
   ) async {
     final userId = _auth.currentUser?.uid;
 
-    if (userId == null) return;
+    if (userId == null) return "noID";
 
-    final newRef = _firestore
+    final newRef = await _firestore
         .collection("users")
         .doc(userId)
-        .collection("careerGoals");
-    await newRef.add({
-      "title": title,
-      "description": description,
-      "isCompleted": false,
-      "isLongTerm": isLongTerm,
-      "id": id,
-    });
+        .collection("careerGoals")
+        .add({
+          "title": title,
+          "description": description,
+          "isCompleted": false,
+          "isLongTerm": isLongTerm,
+        });
+    String docId = newRef.id;
+    newRef.update({"id": docId});
+    return docId;
   }
 
   static Future<void> updateCompletionStatus(
