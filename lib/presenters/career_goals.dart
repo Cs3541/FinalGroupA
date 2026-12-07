@@ -12,10 +12,19 @@ class CareerGoalsPresenter {
       ..addAll(fetched);
   }
 
-  Future<void> addCareerGoal(String title, String description) async {
-    await CareerGoal.addCareerGoal(title, description);
+  Future<void> addCareerGoal(
+    String title,
+    String description,
+    bool isLongTerm,
+  ) async {
+    await CareerGoal.addCareerGoal(title, description, isLongTerm);
     _careerGoals.add(
-      CareerGoal(title: title, description: description, isCompleted: false),
+      CareerGoal(
+        title: title,
+        description: description,
+        isCompleted: false,
+        isLongTerm: isLongTerm,
+      ),
     );
   }
 

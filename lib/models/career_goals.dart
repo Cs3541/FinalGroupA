@@ -5,11 +5,13 @@ class CareerGoal {
   String title;
   String description;
   bool isCompleted;
+  bool isLongTerm;
 
   CareerGoal({
     required this.title,
     required this.description,
     required this.isCompleted,
+    required this.isLongTerm,
   });
 
   static final _db = FirebaseDatabase.instance.ref();
@@ -34,6 +36,7 @@ class CareerGoal {
             title: value["title"],
             description: value["description"],
             isCompleted: value["isCompleted"],
+            isLongTerm: value["isLongTerm"],
           ),
         );
       });
@@ -41,7 +44,11 @@ class CareerGoal {
     return careerGoals;
   }
 
-  static Future<void> addCareerGoal(String title, String courseName) async {
+  static Future<void> addCareerGoal(
+    String title,
+    String courseName,
+    bool isLongTerm,
+  ) async {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return;
 
@@ -50,6 +57,7 @@ class CareerGoal {
       "title": title,
       "courseName": courseName,
       "isCompleted": false,
+      "isLongTerm": isLongTerm,
     });
   }
 

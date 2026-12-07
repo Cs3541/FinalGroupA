@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:awesomejobs/models/career_goals.dart';
 
+import '../widgets/add_fab.dart';
+
 import 'package:awesomejobs/presenters/career_goals.dart';
 
 class CareerGoalsScreen extends StatefulWidget {
@@ -16,8 +18,10 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
   bool _isLoading = true;
   String? selectedCompletionFilter;
   final List<String> _completedGoalStates = ["Completed", "Incomplete"];
-  String? _newCareerGoalTitle;
-  List<String> _goalNames = [];
+  final List<String> _longTermGoalStates = ["Short-Term", "Long-Term"];
+  String _newCareerGoalTitle = "";
+  bool _newCareerGoalLongTerm = false;
+  //List<String> _goalNames = [];
 
   @override
   void initState() {
@@ -28,41 +32,37 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
   Future<void> _loadData() async {
     setState(() {
       _isLoading = false;
-      _goalNames = _careerGoalsPresenter.careerGoals
+      /*_goalNames = _careerGoalsPresenter.careerGoals
           .map((c) => c.title)
           .toList();
+          */
     });
   }
 
-  void _showAddAssignmentDialog() {
-    String newAssignmentTitle = "";
-    _newAssignmentCourse = _goalNames.isNotEmpty ? _goalNames.first : null;
+  void _showAddCareerGoalDialog() {
+    bool _newCareerGoalLongTerm = false;
 
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text("Add Assignment"),
+          title: const Text("Add Goal"),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: "Enter assignment title",
-                ),
+                decoration: const InputDecoration(hintText: "Enter title"),
                 onChanged: (value) {
-                  newAssignmentTitle = value;
+                  _newCareerGoalTitle = value;
                 },
               ),
               const SizedBox(height: 12),
-              DropdownButton<String>(
-                value: _newAssignmentCourse,
-                items: _courseNames.map((name) {
-                  return DropdownMenuItem(value: name, child: Text(name));
-                }).toList(),
-                onChanged: (value) =>
-                    setState(() => _newAssignmentCourse = value),
+              Checkbox(
+                value: _newCareerGoalLongTerm,
+                onChanged: (value) => setState(() {
+                  _newCareerGoalLongTerm = value ?? false;
+                }),
               ),
             ],
           ),
@@ -73,11 +73,11 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
             ),
             TextButton(
               onPressed: () async {
-                if (newAssignmentTitle.trim().isNotEmpty &&
-                    _newAssignmentCourse != null) {
-                  await _assignmentPresenter.addAssignment(
-                    newAssignmentTitle.trim(),
-                    _newAssignmentCourse!,
+                if (_newCareerGoalTitle.trim().isNotEmpty) {
+                  await _careerGoalsPresenter.addCareerGoal(
+                    _newCareerGoalTitle.trim(),
+                    "Description currently uneditable but that's okay",
+                    _newCareerGoalLongTerm,
                   );
                   setState(() {});
                   Navigator.pop(context);
@@ -91,19 +91,17 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
     );
   }
 
-  Future<void> _renameAssignment(int index) async {
+  Future<void> _renameCareerGoal(int index) async {
     String newAssignmentTitle = "";
 
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text("Rename Assignment"),
+          title: const Text("Rename Career Goal"),
           content: TextField(
             autofocus: true,
-            decoration: const InputDecoration(
-              hintText: "Enter assignment title",
-            ),
+            decoration: const InputDecoration(hintText: "Enter title"),
             onChanged: (value) {
               newAssignmentTitle = value;
             },
@@ -117,7 +115,7 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
               onPressed: () async {
                 if (newAssignmentTitle.trim().isNotEmpty) {
                   setState(() {
-                    _assignmentPresenter.renameAssignment(
+                    _careerGoalsPresenter.renameCareerGoal(
                       index,
                       newAssignmentTitle.trim(),
                     );
@@ -142,37 +140,17 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final assignments = _assignmentPresenter.assignments;
-    final List<Assignment> displayedAssignments;
+    final careerGoals = _careerGoalsPresenter.careerGoals;
+    final List<CareerGoal> displayedCareerGoals;
     // if no course filter, move into completion filter
-    if (_selectedCourseFilter == null) {
-      if (selectedCompletionFilter == null) {
-        displayedAssignments = assignments;
-      } else if (selectedCompletionFilter == "Completed") {
-        displayedAssignments = assignments.where((a) => a.isCompleted).toList();
-      } else {
-        displayedAssignments = assignments
-            .where((a) => !a.isCompleted)
-            .toList();
-      }
+    if (selectedCompletionFilter == null) {
+      displayedCareerGoals = careerGoals;
+    } else if (selectedCompletionFilter == "Completed") {
+      displayedCareerGoals = careerGoals.where((a) => a.isCompleted).toList();
+    } else {
+      displayedCareerGoals = careerGoals.where((a) => !a.isCompleted).toList();
     }
     // otherwise start with course filter and filter from there
-    else {
-      final filteredAssignments = assignments
-          .where((a) => a.courseName == _selectedCourseFilter)
-          .toList();
-      if (selectedCompletionFilter == null) {
-        displayedAssignments = filteredAssignments;
-      } else if (selectedCompletionFilter == "Completed") {
-        displayedAssignments = filteredAssignments
-            .where((a) => a.isCompleted)
-            .toList();
-      } else {
-        displayedAssignments = filteredAssignments
-            .where((a) => !a.isCompleted)
-            .toList();
-      }
-    }
     /*
      = _selectedCourseFilter == null
         ? assignments
@@ -183,9 +161,9 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Assignments"),
+        title: const Text("Career Goals"),
         actions: [
-          if (_courseNames.isNotEmpty)
+          /*if (_courseNames.isNotEmpty)
             DropdownButton<String>(
               hint: const Text(
                 "Filter by course",
@@ -198,7 +176,7 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
                   _selectedCourseFilter = value;
                 });
               },
-              items: [
+              /*items: [
                 const DropdownMenuItem<String>(
                   value: null,
                   child: Text("All Courses"),
@@ -207,7 +185,9 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
                   (name) => DropdownMenuItem(value: name, child: Text(name)),
                 ),
               ],
+              */
             ),
+            */
           DropdownButton<String>(
             hint: const Text(
               "Filter by completion",
@@ -225,7 +205,7 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
                 value: null,
                 child: Text("Completed & Incomplete"),
               ),
-              ..._completedAssignmentStates.map(
+              ..._completedGoalStates.map(
                 (name) => DropdownMenuItem(value: name, child: Text(name)),
               ),
             ],
@@ -235,9 +215,9 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView.builder(
-              itemCount: displayedAssignments.length,
+              itemCount: displayedCareerGoals.length,
               itemBuilder: (context, index) {
-                final assignment = displayedAssignments[index];
+                final assignment = displayedCareerGoals[index];
                 return Card(
                   //color: Color.fromARGB(255, 230, 255, 231),
                   child: Padding(
@@ -246,9 +226,11 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
                       // this displays title of the assignment
                       // so this is probably where text formatting code goes???
                       title: Text(
-                        _assignmentPresenter.getAssignment(index).title,
+                        _careerGoalsPresenter.getCareerGoal(index).title,
                         style: _getStyle(
-                          _assignmentPresenter.getAssignment(index).isCompleted,
+                          _careerGoalsPresenter
+                              .getCareerGoal(index)
+                              .isCompleted,
                         ),
                       ),
                       trailing: SizedBox(
@@ -260,7 +242,7 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
                               child: Checkbox(
                                 value: assignment.isCompleted,
                                 onChanged: (_) async {
-                                  await _assignmentPresenter.toggleCompleted(
+                                  await _careerGoalsPresenter.toggleCompleted(
                                     index,
                                   );
                                   setState(() {});
@@ -270,7 +252,7 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
                             Expanded(
                               child: IconButton(
                                 onPressed: () async {
-                                  await _renameAssignment(index);
+                                  await _renameCareerGoal(index);
                                   setState(() {});
                                 },
                                 icon: Icon(Icons.edit),
@@ -279,7 +261,7 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
                             Expanded(
                               child: IconButton(
                                 onPressed: () async {
-                                  await _assignmentPresenter.removeAt(index);
+                                  await _careerGoalsPresenter.removeAt(index);
                                   setState(() {});
                                 },
                                 icon: Icon(Icons.delete),
@@ -293,7 +275,7 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
                 );
               },
             ),
-      floatingActionButton: AddFab(onPressed: _showAddAssignmentDialog),
+      floatingActionButton: AddFab(onPressed: _showAddCareerGoalDialog),
     );
   }
 }
