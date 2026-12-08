@@ -102,39 +102,72 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
 
   Future<void> _renameCareerGoal(String id) async {
     String newAssignmentTitle = "";
-
+    bool newCareerGoalLongTerm = _careerGoalsPresenter.careerGoals
+        .firstWhere((test) => test.id == id)
+        .isLongTerm;
+    ;
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text("Rename Career Goal"),
-          content: TextField(
-            autofocus: true,
-            decoration: const InputDecoration(hintText: "Enter title"),
-            onChanged: (value) {
-              newAssignmentTitle = value;
-            },
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel"),
-            ),
-            TextButton(
-              onPressed: () async {
-                if (newAssignmentTitle.trim().isNotEmpty) {
-                  setState(() {
-                    _careerGoalsPresenter.renameCareerGoal(
-                      id,
-                      newAssignmentTitle.trim(),
-                    );
-                  });
-                }
-                Navigator.pop(context);
-              },
-              child: const Text("Rename"),
-            ),
-          ],
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text("Edit Career Goal"),
+              content: TextFormField(
+                initialValue: _careerGoalsPresenter.careerGoals
+                    .firstWhere((test) => test.id == id)
+                    .title,
+                autofocus: true,
+                decoration: const InputDecoration(hintText: "Enter title"),
+                onChanged: (value) {
+                  newAssignmentTitle = value;
+                },
+              ),
+              actions: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Checkbox(
+                      value: newCareerGoalLongTerm,
+                      onChanged: (value) {
+                        setDialogState(() {
+                          newCareerGoalLongTerm =
+                              value ??
+                              _careerGoalsPresenter.careerGoals
+                                  .firstWhere((test) => test.id == id)
+                                  .isLongTerm;
+                        });
+                      },
+                    ),
+                    const Text("Long Term"),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text("Cancel"),
+                    ),
+                    TextButton(
+                      onPressed: () async {
+                        if (newAssignmentTitle.trim().isNotEmpty) {
+                          setState(() {
+                            _careerGoalsPresenter.renameCareerGoal(
+                              id,
+                              newAssignmentTitle.trim(),
+                            );
+                            _careerGoalsPresenter.setLongTermCareerGoal(
+                              id,
+                              newCareerGoalLongTerm,
+                            );
+                          });
+                        }
+                        Navigator.pop(context);
+                      },
+                      child: const Text("Save"),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
         );
       },
     );

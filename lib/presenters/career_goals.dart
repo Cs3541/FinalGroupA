@@ -57,6 +57,11 @@ class CareerGoalsPresenter {
     careerGoals.firstWhere((test) => test.id == id).title = title;
   }
 
+  Future<void> setLongTermCareerGoal(String id, bool isLongTerm) async {
+    await CareerGoal.setLongTermCareerGoal(id, _careerGoals, isLongTerm);
+    careerGoals.firstWhere((test) => test.id == id).isLongTerm = isLongTerm;
+  }
+
   int getNumberOfCareerGoals() {
     return _careerGoals.length;
   }

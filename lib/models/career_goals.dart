@@ -114,6 +114,25 @@ class CareerGoal {
     newRef.update({"title": newTitle});
   }
 
+  static Future<void> setLongTermCareerGoal(
+    String id,
+    List<CareerGoal> currentCareerGoals,
+    bool isLongTerm,
+  ) async {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) {
+      return;
+    }
+
+    final newRef = _firestore
+        .collection("users")
+        .doc(userId)
+        .collection("careerGoals")
+        .doc(id);
+    // database update
+    newRef.update({"isLongTerm": isLongTerm});
+  }
+
   static Future<void> deleteGoal(
     String id,
     List<CareerGoal> currentCareerGoals,
