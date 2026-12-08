@@ -157,7 +157,6 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
     final List<CareerGoal> displayedCareerGoalsLongTerm = careerGoals
         .where((a) => a.isLongTerm)
         .toList();
-    //displayedCareerGoals = careerGoals;
 
     return Scaffold(
       appBar: AppBar(title: const Text("Career Goals"), actions: [
@@ -169,8 +168,14 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
               mainAxisAlignment: MainAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                setUpCareerGoalDisplay(displayedCareerGoalsShortTerm),
-                setUpCareerGoalDisplay(displayedCareerGoalsLongTerm),
+                setUpCareerGoalDisplay(
+                  displayedCareerGoalsShortTerm,
+                  "Short-Term Goals",
+                ),
+                setUpCareerGoalDisplay(
+                  displayedCareerGoalsLongTerm,
+                  "Long-Term Goals",
+                ),
               ],
             ),
 
@@ -178,64 +183,79 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
     );
   }
 
-  Expanded setUpCareerGoalDisplay(List<CareerGoal> displayedCareerGoals) {
+  // Displays career goals based on given goals. Used twice just above this piece of code.
+  Expanded setUpCareerGoalDisplay(
+    List<CareerGoal> displayedCareerGoals,
+    String sectionTitle,
+  ) {
     return Expanded(
-      child: ListView.builder(
-        itemCount: displayedCareerGoals.length,
-        itemBuilder: (context, index) {
-          final assignment = displayedCareerGoals[index];
-          return Card(
-            //color: Color.fromARGB(255, 230, 255, 231),
-            child: Padding(
-              padding: const EdgeInsets.all(14.0),
-              child: ListTile(
-                // this displays title of the assignment
-                // so this is probably where text formatting code goes???
-                title: Text(
-                  displayedCareerGoals[index].title,
-                  style: _getStyle(displayedCareerGoals[index].isCompleted),
-                ),
-                trailing: SizedBox(
-                  width: 196,
-                  child: Row(
-                    spacing: 64,
-                    children: [
-                      Expanded(
-                        child: Checkbox(
-                          value: assignment.isCompleted,
-                          onChanged: (_) async {
-                            await _careerGoalsPresenter.toggleCompleted(
-                              assignment.id,
-                            );
-                            setState(() {});
-                          },
+      child: Column(
+        children: [
+          Text(sectionTitle),
+          Expanded(
+            child: ListView.builder(
+              itemCount: displayedCareerGoals.length,
+              itemBuilder: (context, index) {
+                final assignment = displayedCareerGoals[index];
+                return Card(
+                  //color: Color.fromARGB(255, 230, 255, 231),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14.0),
+                    child: ListTile(
+                      // this displays title of the assignment
+                      // so this is probably where text formatting code goes???
+                      title: Text(
+                        displayedCareerGoals[index].title,
+                        style: _getStyle(
+                          displayedCareerGoals[index].isCompleted,
                         ),
                       ),
-                      Expanded(
-                        child: IconButton(
-                          onPressed: () async {
-                            await _renameCareerGoal(assignment.id);
-                            setState(() {});
-                          },
-                          icon: Icon(Icons.edit),
+                      trailing: SizedBox(
+                        width: 196,
+                        child: Row(
+                          spacing: 64,
+                          children: [
+                            Expanded(
+                              child: Checkbox(
+                                value: assignment.isCompleted,
+                                onChanged: (_) async {
+                                  await _careerGoalsPresenter.toggleCompleted(
+                                    assignment.id,
+                                  );
+                                  setState(() {});
+                                },
+                              ),
+                            ),
+                            Expanded(
+                              child: IconButton(
+                                onPressed: () async {
+                                  await _renameCareerGoal(assignment.id);
+                                  setState(() {});
+                                },
+                                icon: Icon(Icons.edit),
+                              ),
+                            ),
+                            Expanded(
+                              child: IconButton(
+                                onPressed: () async {
+                                  await _careerGoalsPresenter.removeAt(
+                                    assignment.id,
+                                  );
+                                  setState(() {});
+                                },
+                                icon: Icon(Icons.delete),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      Expanded(
-                        child: IconButton(
-                          onPressed: () async {
-                            await _careerGoalsPresenter.removeAt(assignment.id);
-                            setState(() {});
-                          },
-                          icon: Icon(Icons.delete),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
