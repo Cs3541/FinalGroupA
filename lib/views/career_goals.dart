@@ -165,70 +165,78 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : ListView.builder(
-              itemCount: careerGoals.length,
-              itemBuilder: (context, index) {
-                final assignment = careerGoals[index];
-                return Card(
-                  //color: Color.fromARGB(255, 230, 255, 231),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14.0),
-                    child: ListTile(
-                      // this displays title of the assignment
-                      // so this is probably where text formatting code goes???
-                      title: Text(
-                        _careerGoalsPresenter.getCareerGoal(index).title,
-                        style: _getStyle(
-                          _careerGoalsPresenter
-                              .getCareerGoal(index)
-                              .isCompleted,
-                        ),
-                      ),
-                      trailing: SizedBox(
-                        width: 196,
-                        child: Row(
-                          spacing: 64,
-                          children: [
-                            Expanded(
-                              child: Checkbox(
-                                value: assignment.isCompleted,
-                                onChanged: (_) async {
-                                  await _careerGoalsPresenter.toggleCompleted(
-                                    assignment.id,
-                                  );
-                                  setState(() {});
-                                },
-                              ),
-                            ),
-                            Expanded(
-                              child: IconButton(
-                                onPressed: () async {
-                                  await _renameCareerGoal(assignment.id);
-                                  setState(() {});
-                                },
-                                icon: Icon(Icons.edit),
-                              ),
-                            ),
-                            Expanded(
-                              child: IconButton(
-                                onPressed: () async {
-                                  await _careerGoalsPresenter.removeAt(
-                                    assignment.id,
-                                  );
-                                  setState(() {});
-                                },
-                                icon: Icon(Icons.delete),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
+          : Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                setUpCareerGoalDisplay(displayedCareerGoalsShortTerm),
+                setUpCareerGoalDisplay(displayedCareerGoalsLongTerm),
+              ],
             ),
+
       floatingActionButton: AddFab(onPressed: _showAddCareerGoalDialog),
+    );
+  }
+
+  Expanded setUpCareerGoalDisplay(List<CareerGoal> displayedCareerGoals) {
+    return Expanded(
+      child: ListView.builder(
+        itemCount: displayedCareerGoals.length,
+        itemBuilder: (context, index) {
+          final assignment = displayedCareerGoals[index];
+          return Card(
+            //color: Color.fromARGB(255, 230, 255, 231),
+            child: Padding(
+              padding: const EdgeInsets.all(14.0),
+              child: ListTile(
+                // this displays title of the assignment
+                // so this is probably where text formatting code goes???
+                title: Text(
+                  displayedCareerGoals[index].title,
+                  style: _getStyle(displayedCareerGoals[index].isCompleted),
+                ),
+                trailing: SizedBox(
+                  width: 196,
+                  child: Row(
+                    spacing: 64,
+                    children: [
+                      Expanded(
+                        child: Checkbox(
+                          value: assignment.isCompleted,
+                          onChanged: (_) async {
+                            await _careerGoalsPresenter.toggleCompleted(
+                              assignment.id,
+                            );
+                            setState(() {});
+                          },
+                        ),
+                      ),
+                      Expanded(
+                        child: IconButton(
+                          onPressed: () async {
+                            await _renameCareerGoal(assignment.id);
+                            setState(() {});
+                          },
+                          icon: Icon(Icons.edit),
+                        ),
+                      ),
+                      Expanded(
+                        child: IconButton(
+                          onPressed: () async {
+                            await _careerGoalsPresenter.removeAt(assignment.id);
+                            setState(() {});
+                          },
+                          icon: Icon(Icons.delete),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }
