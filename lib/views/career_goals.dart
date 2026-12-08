@@ -101,7 +101,10 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
   }
 
   Future<void> _renameCareerGoal(String id) async {
-    String newAssignmentTitle = "";
+    String newAssignmentTitle = _careerGoalsPresenter.careerGoals
+        .firstWhere((test) => test.id == id)
+        .title;
+    ;
     bool newCareerGoalLongTerm = _careerGoalsPresenter.careerGoals
         .firstWhere((test) => test.id == id)
         .isLongTerm;
