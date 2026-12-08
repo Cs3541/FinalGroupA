@@ -46,47 +46,59 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text("Add Goal"),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                autofocus: true,
-                decoration: const InputDecoration(hintText: "Enter title"),
-                onChanged: (value) {
-                  _newCareerGoalTitle = value;
-                },
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text("Add Goal"),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    autofocus: true,
+                    decoration: const InputDecoration(hintText: "Enter title"),
+                    onChanged: (value) {
+                      _newCareerGoalTitle = value;
+                    },
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Checkbox(
+                        value: _newCareerGoalLongTerm,
+                        onChanged: (value) {
+                          setDialogState(() {
+                            _newCareerGoalLongTerm = value ?? false;
+                          });
+                        },
+                      ),
+                      const Text("Long Term"),
+                    ],
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-              Checkbox(
-                value: _newCareerGoalLongTerm,
-                onChanged: (value) => setState(() {
-                  _newCareerGoalLongTerm = value ?? false;
-                }),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel"),
-            ),
-            TextButton(
-              onPressed: () async {
-                if (_newCareerGoalTitle.trim().isNotEmpty) {
-                  await _careerGoalsPresenter.addCareerGoal(
-                    _newCareerGoalTitle.trim(),
-                    "Description currently uneditable but that's okay",
-                    _newCareerGoalLongTerm,
-                  );
-                  setState(() {});
-                  Navigator.pop(context);
-                }
-              },
-              child: const Text("Add"),
-            ),
-          ],
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text("Cancel"),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    if (_newCareerGoalTitle.trim().isNotEmpty) {
+                      await _careerGoalsPresenter.addCareerGoal(
+                        _newCareerGoalTitle.trim(),
+                        "Description currently uneditable but that's okay",
+                        _newCareerGoalLongTerm,
+                      );
+                      setState(() {});
+                      Navigator.pop(context);
+                    }
+                  },
+                  child: const Text("Add"),
+                ),
+              ],
+            );
+          },
         );
       },
     );
@@ -143,74 +155,10 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
   Widget build(BuildContext context) {
     final careerGoals = _careerGoalsPresenter.careerGoals;
     final List<CareerGoal> displayedCareerGoals;
-    // if no course filter, move into completion filter
-    if (selectedCompletionFilter == null) {
-      displayedCareerGoals = careerGoals;
-    } else if (selectedCompletionFilter == "Completed") {
-      displayedCareerGoals = careerGoals.where((a) => a.isCompleted).toList();
-    } else {
-      displayedCareerGoals = careerGoals.where((a) => !a.isCompleted).toList();
-    }
-    // otherwise start with course filter and filter from there
-    /*
-     = _selectedCourseFilter == null
-        ? assignments
-        : assignments
-              .where((a) => a.courseName == _selectedCourseFilter)
-              .toList();
-              */
+    displayedCareerGoals = careerGoals;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Career Goals"),
-        actions: [
-          /*if (_courseNames.isNotEmpty)
-            DropdownButton<String>(
-              hint: const Text(
-                "Filter by course",
-                style: TextStyle(color: Colors.white),
-              ),
-              dropdownColor: Colors.blue[100],
-              value: _selectedCourseFilter,
-              onChanged: (value) {
-                setState(() {
-                  _selectedCourseFilter = value;
-                });
-              },
-              /*items: [
-                const DropdownMenuItem<String>(
-                  value: null,
-                  child: Text("All Courses"),
-                ),
-                ..._courseNames.map(
-                  (name) => DropdownMenuItem(value: name, child: Text(name)),
-                ),
-              ],
-              */
-            ),
-            */
-          DropdownButton<String>(
-            hint: const Text(
-              "Filter by completion",
-              style: TextStyle(color: Colors.white),
-            ),
-            dropdownColor: Colors.green[100],
-            value: selectedCompletionFilter,
-            onChanged: (value) {
-              setState(() {
-                selectedCompletionFilter = value;
-              });
-            },
-            items: [
-              const DropdownMenuItem<String>(
-                value: null,
-                child: Text("Completed & Incomplete"),
-              ),
-              ..._completedGoalStates.map(
-                (name) => DropdownMenuItem(value: name, child: Text(name)),
-              ),
-            ],
-          ),
+      appBar: AppBar(title: const Text("Career Goals"), actions: [
         ],
       ),
       body: _isLoading
