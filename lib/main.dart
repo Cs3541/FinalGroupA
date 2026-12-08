@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'firebase_options.dart';
+import './notifications/local_notifications.dart';
 import 'views/login_screen.dart';
 import 'views/main_navigation_screen.dart';
 
@@ -10,6 +11,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+    await initializeLocalNotifications();
   runApp(const MyApp());
 }
 
