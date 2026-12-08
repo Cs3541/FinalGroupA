@@ -33,9 +33,10 @@ class CareerGoalsPresenter {
     );
   }
 
-  Future<void> toggleCompleted(int index) async {
-    await CareerGoal.updateCompletionStatus(index, _careerGoals);
-    _careerGoals[index].isCompleted = !_careerGoals[index].isCompleted;
+  Future<void> toggleCompleted(String id) async {
+    await CareerGoal.updateCompletionStatus(id, _careerGoals);
+    CareerGoal goal = careerGoals.firstWhere((test) => test.id == id);
+    goal.isCompleted = !goal.isCompleted;
   }
 
   int get totalCareerGoals => _careerGoals.length;
@@ -51,17 +52,17 @@ class CareerGoalsPresenter {
     return _careerGoals[index];
   }
 
-  Future<void> renameCareerGoal(int index, String title) async {
-    await CareerGoal.renameGoal(index, _careerGoals, title);
-    _careerGoals[index].title = title;
+  Future<void> renameCareerGoal(String id, String title) async {
+    await CareerGoal.renameGoal(id, _careerGoals, title);
+    careerGoals.firstWhere((test) => test.id == id).title = title;
   }
 
   int getNumberOfCareerGoals() {
     return _careerGoals.length;
   }
 
-  Future<void> removeAt(int index) async {
-    await CareerGoal.deleteGoal(index, _careerGoals);
-    _careerGoals.removeAt(index);
+  Future<void> removeAt(String id) async {
+    await CareerGoal.deleteGoal(id, _careerGoals);
+    _careerGoals.removeAt(careerGoals.indexWhere((test) => test.id == id));
   }
 }

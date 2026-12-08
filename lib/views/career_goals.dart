@@ -16,11 +16,7 @@ class CareerGoalsScreen extends StatefulWidget {
 class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
   final CareerGoalsPresenter _careerGoalsPresenter = CareerGoalsPresenter();
   bool _isLoading = true;
-  String? selectedCompletionFilter;
-  final List<String> _completedGoalStates = ["Completed", "Incomplete"];
-  final List<String> _longTermGoalStates = ["Short-Term", "Long-Term"];
   String _newCareerGoalTitle = "";
-  bool _newCareerGoalLongTerm = false;
   //List<String> _goalNames = [];
 
   @override
@@ -104,7 +100,7 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
     );
   }
 
-  Future<void> _renameCareerGoal(int index) async {
+  Future<void> _renameCareerGoal(String id) async {
     String newAssignmentTitle = "";
 
     showDialog(
@@ -129,7 +125,7 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
                 if (newAssignmentTitle.trim().isNotEmpty) {
                   setState(() {
                     _careerGoalsPresenter.renameCareerGoal(
-                      index,
+                      id,
                       newAssignmentTitle.trim(),
                     );
                   });
@@ -170,9 +166,9 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView.builder(
-              itemCount: displayedCareerGoalsShortTerm.length,
+              itemCount: careerGoals.length,
               itemBuilder: (context, index) {
-                final assignment = displayedCareerGoalsShortTerm[index];
+                final assignment = careerGoals[index];
                 return Card(
                   //color: Color.fromARGB(255, 230, 255, 231),
                   child: Padding(
@@ -198,7 +194,7 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
                                 value: assignment.isCompleted,
                                 onChanged: (_) async {
                                   await _careerGoalsPresenter.toggleCompleted(
-                                    index,
+                                    assignment.id,
                                   );
                                   setState(() {});
                                 },
@@ -207,7 +203,7 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
                             Expanded(
                               child: IconButton(
                                 onPressed: () async {
-                                  await _renameCareerGoal(index);
+                                  await _renameCareerGoal(assignment.id);
                                   setState(() {});
                                 },
                                 icon: Icon(Icons.edit),
@@ -216,7 +212,9 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
                             Expanded(
                               child: IconButton(
                                 onPressed: () async {
-                                  await _careerGoalsPresenter.removeAt(index);
+                                  await _careerGoalsPresenter.removeAt(
+                                    assignment.id,
+                                  );
                                   setState(() {});
                                 },
                                 icon: Icon(Icons.delete),

@@ -73,38 +73,37 @@ class CareerGoal {
   }
 
   static Future<void> updateCompletionStatus(
-    int index,
+    String id,
     List<CareerGoal> currentCareerGoals,
   ) async {
     final userId = _auth.currentUser?.uid;
-    if (userId == null || index < 0 || index >= currentCareerGoals.length) {
+    if (userId == null) {
       return;
     }
     // uses id matching because index matching is bad and for losers
-    String id = currentCareerGoals[index].id;
-
     final newRef = _firestore
         .collection("users")
         .doc(userId)
         .collection("careerGoals")
         .doc(id);
-    final updatedStatus = !currentCareerGoals[index].isCompleted;
+    // this is some beautiful id searching through the array which should be used everywhere else
+    final updatedStatus = !currentCareerGoals
+        .firstWhere((test) => test.id == id)
+        .isCompleted;
 
     // database update
     newRef.update({"isCompleted": updatedStatus});
   }
 
   static Future<void> renameGoal(
-    int index,
+    String id,
     List<CareerGoal> currentCareerGoals,
     String newTitle,
   ) async {
     final userId = _auth.currentUser?.uid;
-    if (userId == null || index < 0 || index >= currentCareerGoals.length) {
+    if (userId == null) {
       return;
     }
-    // uses id matching because index matching is bad and for losers
-    String id = currentCareerGoals[index].id;
 
     final newRef = _firestore
         .collection("users")
@@ -116,15 +115,13 @@ class CareerGoal {
   }
 
   static Future<void> deleteGoal(
-    int index,
+    String id,
     List<CareerGoal> currentCareerGoals,
   ) async {
     final userId = _auth.currentUser?.uid;
-    if (userId == null || index < 0 || index >= currentCareerGoals.length) {
+    if (userId == null) {
       return;
     }
-    // uses id matching because index matching is bad and for losers
-    String id = currentCareerGoals[index].id;
 
     final newRef = _firestore
         .collection("users")
