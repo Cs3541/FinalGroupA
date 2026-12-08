@@ -37,7 +37,7 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
     }
     setState(() {
       _isLoading = false;
-    });
+    }); // Updates the dialog UI
   }
 
   void _showAddCareerGoalDialog() {
@@ -154,8 +154,14 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
   @override
   Widget build(BuildContext context) {
     final careerGoals = _careerGoalsPresenter.careerGoals;
-    final List<CareerGoal> displayedCareerGoals;
-    displayedCareerGoals = careerGoals;
+    // short and long term are separated by different lists to make them easier to display
+    final List<CareerGoal> displayedCareerGoalsShortTerm = careerGoals
+        .where((a) => !a.isLongTerm)
+        .toList();
+    final List<CareerGoal> displayedCareerGoalsLongTerm = careerGoals
+        .where((a) => a.isLongTerm)
+        .toList();
+    //displayedCareerGoals = careerGoals;
 
     return Scaffold(
       appBar: AppBar(title: const Text("Career Goals"), actions: [
@@ -164,9 +170,9 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView.builder(
-              itemCount: displayedCareerGoals.length,
+              itemCount: displayedCareerGoalsShortTerm.length,
               itemBuilder: (context, index) {
-                final assignment = displayedCareerGoals[index];
+                final assignment = displayedCareerGoalsShortTerm[index];
                 return Card(
                   //color: Color.fromARGB(255, 230, 255, 231),
                   child: Padding(
