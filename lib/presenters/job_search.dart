@@ -1,12 +1,12 @@
+import 'dart:ffi';
+
+import 'package:awesomejobs/models/career_goals.dart';
+
 import '../models/job_search.dart';
 
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:csv/csv.dart';
 
-Future<String> loadConfig() async {
-  return await rootBundle.loadString(
-    'assets/datasets/Software Engineer Salaries.csv',
-  );
-}
+import 'package:flutter/services.dart' show rootBundle;
 
 class JobSearchPresenter {
   final List<SearchableJob> _jobs = [];
@@ -15,7 +15,25 @@ class JobSearchPresenter {
   // hopefully ~900 instances isn't that bad on memory
   Future<void> loadJobs() async {
     final String rawCsv = await rootBundle.loadString(
-      'assets/datasets/Software Engineer Salaries.csv',
+      'assets/Software Engineer Salaries.csv',
     );
+
+    // each row will become its first class (except the first one waffle that one)
+    List<List<dynamic>> rows = const CsvToListConverter().convert(rawCsv);
+
+    // DELETE THIS WHEN ANNIE CLEANS THE DATA
+    rows.removeAt(0);
+
+    for (List<dynamic> row in rows) {
+      SearchableJob job = SearchableJob(
+        jobName: row.elementAt(0),
+        companyScore: double.parse((row.elementAt(1))),
+        companyName: row.elementAt(2),
+        location: row.elementAt(3),
+        daySincePosted: row.elementAt(4),
+        salary: row.elementAt(5),
+      );
+      _jobs.add(job);
+    }
   }
 }
