@@ -1,4 +1,5 @@
 import 'package:awesomejobs/views/career_goals.dart';
+import 'package:awesomejobs/views/job_search.dart';
 import 'package:flutter/material.dart';
 import 'package:awesomejobs/views/city_comparison_screen.dart';
 
@@ -17,6 +18,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   final List<Widget> _screens = const [
     HomeScreen(),
     CityComparisonScreen(),
+    JobSearchScreen(),
     CareerGoalsScreen(),
   ];
 
@@ -28,6 +30,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    const Color bgColor = Color.fromARGB(255, 140, 73, 203);
     return Scaffold(
       body: IndexedStack(index: _selectedIndex, children: _screens),
 
@@ -35,15 +38,27 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            backgroundColor: bgColor,
+            label: 'Home',
+          ),
 
           BottomNavigationBarItem(
             icon: Icon(Icons.location_city),
+            backgroundColor: bgColor,
             label: 'Cities',
           ),
 
           BottomNavigationBarItem(
+            icon: Icon(Icons.search),
+            backgroundColor: bgColor,
+            label: 'Job Search',
+          ),
+
+          BottomNavigationBarItem(
             icon: Icon(Icons.track_changes_outlined),
+            backgroundColor: bgColor,
             label: 'Career Goals',
           ),
         ],
