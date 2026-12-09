@@ -1,0 +1,205 @@
+import 'package:flutter/material.dart';
+
+import '../presenters/city_comparison_presenter.dart';
+
+class CityComparisonScreen extends StatefulWidget {
+  const CityComparisonScreen({super.key});
+
+  @override
+  State<CityComparisonScreen> createState() => _CityComparisonScreenState();
+}
+
+class _CityComparisonScreenState extends State<CityComparisonScreen> {
+  final CityComparisonPresenter _presenter =
+      CityComparisonPresenter();
+
+  final TextEditingController _searchController =
+      TextEditingController();
+
+  bool _loading = true;
+  String? _error;
+
+  Map<String, double> _cityAverages = {};
+  MapEntry<String, double>? _highestCity;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    try {
+      await _presenter.loadData();
+
+      if (!mounted) return;
+
+      setState(() {
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _loading = false;
+        _error = e.toString();
+      });
+    }
+  }
+
+  void _compareCities() {
+    final query = _searchController.text.trim();
+
+    if (query.isEmpty) return;
+
+    final averages =
+        _presenter.averageSalaryByCity(query);
+
+    final highest =
+        _presenter.highestPayingCity(query);
+
+    setState(() {
+      _cityAverages = averages;
+      _highestCity = highest;
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('City Comparison'),
+      ),
+
+      body: _loading
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
+          : _error != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      'Error loading data:\n$_error',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                )
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextField(
+                        controller: _searchController,
+                        decoration: const InputDecoration(
+                          labelText: 'Job Title',
+                          hintText: 'Example: Software Engineer',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      ElevatedButton(
+                        onPressed: _compareCities,
+                        child: const Text('Compare Cities'),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      if (_highestCity != null) ...[
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              children: [
+                                const Icon(
+                                  Icons.emoji_events,
+                                  size: 40,
+                                ),
+
+                                const SizedBox(height: 8),
+
+                                const Text(
+                                  'Highest Paying City',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+
+                                const SizedBox(height: 8),
+
+                                Text(
+                                  _highestCity!.key,
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                  ),
+                                ),
+
+                                const SizedBox(height: 4),
+
+                                Text(
+                                  '\$${_highestCity!.value.toStringAsFixed(0)} average salary',
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 20),
+                      ],
+
+                      if (_cityAverages.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.only(top: 40),
+                          child: Center(
+                            child: Text(
+                              'Search for a job title to compare cities.',
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        )
+                      else ...[
+                        const Text(
+                          'Average Salary by City',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        ..._cityAverages.entries.map(
+                          (entry) => Card(
+                            child: ListTile(
+                              leading: const Icon(
+                                Icons.location_city,
+                              ),
+                              title: Text(entry.key),
+                              trailing: Text(
+                                '\$${entry.value.toStringAsFixed(0)}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 20),
+                      ],
+                    ],
+                  ),
+                ),
+    );
+  }
+}
