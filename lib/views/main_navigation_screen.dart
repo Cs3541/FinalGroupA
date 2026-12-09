@@ -1,6 +1,7 @@
 import 'package:awesomejobs/views/career_goals.dart';
 import 'package:awesomejobs/views/job_search.dart';
 import 'package:flutter/material.dart';
+import 'package:awesomejobs/views/city_comparison_screen.dart';
 
 import 'home_screen.dart';
 
@@ -16,16 +17,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   final List<Widget> _screens = const [
     HomeScreen(),
-    HomeScreen(),
+    CityComparisonScreen(),
     JobSearchScreen(),
     CareerGoalsScreen(),
-
-    Center(
-      child: Text(
-        'City Comparison Screen',
-        style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-      ),
-    ),
   ];
 
   void _onItemTapped(int index) {
