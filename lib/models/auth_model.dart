@@ -1,3 +1,4 @@
+import 'package:awesomejobs/models/account_info.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -27,7 +28,7 @@ class AuthModel{
     }
   }
 
-  Future<String?> signUp(String email, String password) async {
+  Future<String?> signUp(String email, String password, AccountInfo info) async {
     try {
       //await _auth.createUserWithEmailAndPassword(
         //email: email,
@@ -42,6 +43,7 @@ class AuthModel{
 
       await _firestore.collection('users').doc(uid).set({
         'email': email,
+        ...info.toMap(),
         'createdAt': FieldValue.serverTimestamp(),
       });//.then((_) {
       //showNotification(id: 2, kind:NotificationKind.auth, title: "account creation", body: "successfully created user account!");
@@ -56,44 +58,44 @@ class AuthModel{
     await _auth.signOut();
   }
 
-  Stream<User?> authStateChanges(){
-    return _auth.authStateChanges();
-  }
+  Stream<User?> authStateChanges() => _auth.authStateChanges();
 
   User? get currentUser => _auth.currentUser;
 
   Future<String?> resetPassword(String email) async {
   try {
-    await _auth.sendPasswordResetEmail(email: email
-    );
-
+    await _auth.sendPasswordResetEmail(email: email);
     return null;
     } catch (e) {
       return e.toString();
     }
   }
+  
+
+  
+Future<AccountInfo?> getAccountInfo() async {
+  final uid = _auth.currentUser?.uid;
+  if (uid == null) return null;
+
+  final doc = await _firestore.collection('users').doc(uid).get();
+  if (!doc.exists || doc.data() == null) return null;
+
+  return AccountInfo.fromMap(doc.data()!);}
+
+Future<String?> updateAccountInfo(AccountInfo info) async {
+  try {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return 'No user logged in.';
+
+    await _firestore.collection('users').doc(uid).set(
+          info.toMap(),
+          SetOptions(merge: true),
+        );
+    return null;
+  } catch (e) {
+    return '$e';
+  }
 }
-  //Future<AccountInfo?> getAccountInfo() async {
-  //final uid = _auth.currentUser?.uid;
- // if (uid == null) return null;
+}
 
-  //final doc = await _firestore.collection('users').doc(uid).get();
-  //if (!doc.exists || doc.data() == null) return null;
 
-  //return AccountInfo.fromMap(doc.data()!);
-//}
-
-  //Future<String?> updateAccountInfo(AccountInfo info) async {
-  //try {
-    //final uid = _auth.currentUser?.uid;
-    //if (uid == null) return 'No user logged in.';
-
-    //await _firestore.collection('users').doc(uid).set(
-          //info.toMap(),
-          //SetOptions(merge: true),
-       // );
-    //return null;
-  //} catch (e) {
-    //return '$e';
-  //}
-//}

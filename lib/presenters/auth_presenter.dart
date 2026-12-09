@@ -1,3 +1,5 @@
+import 'package:awesomejobs/models/account_info.dart';
+
 import '../models/auth_model.dart';
 
 
@@ -12,8 +14,8 @@ class AuthPresenter {
     return _model.loginAsGuest();
   }
 
-  Future<String?> signUp(String email, String password) {
-    return _model.signUp(email, password);
+  Future<String?> signUp(String email, String password, AccountInfo info) {
+    return _model.signUp(email, password, info);
   }
 
   Future<void> logout() => _model.signOut();
@@ -26,7 +28,7 @@ class AuthPresenter {
   return _model.resetPassword(email);
   }
 
-  // Future<AccountInfo?> getAccountInfo() => _model.getAccountInfo();
+  Future<AccountInfo?> getAccountInfo() => _model.getAccountInfo();
 
-  //Future<String?> updateAccountInfo(AccountInfo info) => _model.updateAccountInfo(info);
+  Future<String?> updateAccountInfo(AccountInfo info) => _model.updateAccountInfo(info);
 }
