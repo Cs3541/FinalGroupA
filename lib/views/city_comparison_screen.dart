@@ -19,6 +19,10 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
   bool _loading = true;
   String? _error;
 
+  String? _selectedState;
+
+  String _salarySort = 'High to Low';
+
   Map<String, double> _cityAverages = {};
   MapEntry<String, double>? _highestCity;
 
@@ -61,6 +65,7 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
     setState(() {
       _cityAverages = averages;
       _highestCity = highest;
+      _selectedState = null;
     });
   }
 
@@ -69,6 +74,52 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
     _searchController.dispose();
     super.dispose();
   }
+
+  String _getState(String location) {
+  final parts = location.split(',');
+
+  if (parts.length < 2) {
+    return '';
+  }
+
+  return parts.last.trim();
+}
+
+List<MapEntry<String, double>> _filteredResults() {
+  var results = _cityAverages.entries.toList();
+
+  // Filter by state
+  if (_selectedState != null) {
+    results = results.where((entry) {
+      return _getState(entry.key) == _selectedState;
+    }).toList();
+  }
+
+  // Sort by salary
+  if (_salarySort == 'High to Low') {
+    results.sort(
+      (a, b) => b.value.compareTo(a.value),
+    );
+  } else {
+    results.sort(
+      (a, b) => a.value.compareTo(b.value),
+    );
+  }
+
+  return results;
+}
+
+List<String> _availableStates() {
+  final states = _cityAverages.keys
+      .map(_getState)
+      .where((state) => state.isNotEmpty)
+      .toSet()
+      .toList();
+
+  states.sort();
+
+  return states;
+}
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +208,73 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
                         const SizedBox(height: 20),
                       ],
 
+                      if (_cityAverages.isNotEmpty) ...[
+                        const Text(
+                          'Filter Results',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        DropdownButtonFormField<String?>(
+                          value: _selectedState,
+                          decoration: const InputDecoration(
+                            labelText: 'State',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: [
+                            const DropdownMenuItem<String?>(
+                              value: null,
+                              child: Text('All States'),
+                            ),
+
+                            ..._availableStates().map(
+                              (state) => DropdownMenuItem<String?>(
+                                value: state,
+                                child: Text(state),
+                              ),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            setState(() {
+                              _selectedState = value;
+                            });
+                          },
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        DropdownButtonFormField<String>(
+                          value: _salarySort,
+                          decoration: const InputDecoration(
+                            labelText: 'Sort Salary',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'High to Low',
+                              child: Text('Highest to Lowest'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Low to High',
+                              child: Text('Lowest to Highest'),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            if (value == null) return;
+
+                            setState(() {
+                              _salarySort = value;
+                            });
+                          },
+                        ),
+
+                        const SizedBox(height: 24),
+                      ],
+
                       if (_cityAverages.isEmpty)
                         const Padding(
                           padding: EdgeInsets.only(top: 40),
@@ -178,7 +296,7 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
 
                         const SizedBox(height: 12),
 
-                        ..._cityAverages.entries.map(
+                        ..._filteredResults().map(
                           (entry) => Card(
                             child: ListTile(
                               leading: const Icon(
