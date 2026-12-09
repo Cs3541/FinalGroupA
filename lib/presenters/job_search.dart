@@ -1,11 +1,6 @@
-import 'dart:ffi';
-
-import 'package:awesomejobs/models/career_goals.dart';
-
 import '../models/job_search.dart';
 
 import 'package:csv/csv.dart';
-
 import 'package:flutter/services.dart' show rootBundle;
 
 class JobSearchPresenter {
@@ -35,5 +30,9 @@ class JobSearchPresenter {
       );
       _jobs.add(job);
     }
+  }
+
+  List<SearchableJob> getJobs() {
+    return _jobs;
   }
 }
