@@ -36,12 +36,15 @@ class SearchableJob {
       return;
     }
 
-    final newRef = _firestore
+    // the "index" becomes the ID of the newly added entry (set handles adding and replacing so it's all good)
+    _firestore
         .collection("users")
         .doc(userId)
         .collection("savedJobs")
-        .doc(index.toString());
-    // database update
-    newRef.update({"isSaved": isSaved});
+        .doc(index.toString())
+        .set({
+          "id": index.toString(),
+          "isSaved": isSaved,
+        }, SetOptions(merge: true));
   }
 }
