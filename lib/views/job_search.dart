@@ -129,6 +129,7 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
                                                 await _jobSearchPresenter
                                                     .toggleSaved(
                                                       assignment.index,
+                                                      !assignment.isSaved,
                                                     );
                                                 setState(() {});
                                               },

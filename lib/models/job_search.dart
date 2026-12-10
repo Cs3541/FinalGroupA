@@ -1,3 +1,6 @@
+import "package:firebase_auth/firebase_auth.dart";
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class SearchableJob {
   final String jobName;
   // probably gonna go unused but ya never know
@@ -23,4 +26,22 @@ class SearchableJob {
     required this.index,
     required this.isSaved,
   });
+
+  static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  static final _auth = FirebaseAuth.instance;
+
+  static Future<void> toggleSaved(int index, bool isSaved) async {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) {
+      return;
+    }
+
+    final newRef = _firestore
+        .collection("users")
+        .doc(userId)
+        .collection("savedJobs")
+        .doc(index.toString());
+    // database update
+    newRef.update({"isSaved": isSaved});
+  }
 }

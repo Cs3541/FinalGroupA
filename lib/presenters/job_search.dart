@@ -57,6 +57,9 @@ class JobSearchPresenter {
     return jobs;
   }
 
-  // unimplemented for now
-  Future<void> toggleSaved(int index) async {}
+  // BUG: not fully implemented for now
+  Future<void> toggleSaved(int index, bool isSaved) async {
+    await SearchableJob.toggleSaved(index, isSaved);
+    jobs.firstWhere((test) => test.index == index).isSaved = isSaved;
+  }
 }
