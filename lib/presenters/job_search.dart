@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../models/job_search.dart';
 
 import 'package:csv/csv.dart';
@@ -6,6 +8,9 @@ import 'package:flutter/services.dart' show rootBundle;
 class JobSearchPresenter {
   // should contain all jobs loaded from the dataset
   List<SearchableJob> jobs = [];
+  // grabs ALL doc data from savedJobs and puts it here, then runs local checks
+  // because ~900 database calls does NOT play nice
+  CollectionReference<Map<String, dynamic>>? savedDocData;
 
   // grabs all the jobs from the csv and converts them into SearchableJobs
   // hopefully ~900 instances isn't that bad on memory
@@ -22,15 +27,18 @@ class JobSearchPresenter {
 
     // DELETE THIS WHEN ANNIE CLEANS THE DATA
     rows.removeAt(0);
-
+    // cleanup for the iterator
     int currentRow = 0;
-
     jobs.clear();
+
+    // fetches EVERYTHING from the database doc
+    savedDocData = await SearchableJob.getSavedJobData();
 
     for (List<dynamic> row in rows) {
       try {
         // without this, the code blows up :)
         double score = double.tryParse(row.elementAt(1).toString().trim()) ?? 0;
+        bool isSaved = await SearchableJob.isJobSaved(currentRow, savedDocData);
         jobs.add(
           SearchableJob(
             companyName: row.elementAt(0),
@@ -39,8 +47,7 @@ class JobSearchPresenter {
             location: row.elementAt(3),
             daySincePosted: row.elementAt(4),
             salary: row.elementAt(5),
-            // BUG: should eventually be fetched from database
-            isSaved: false,
+            isSaved: isSaved,
             index: currentRow,
           ),
         );
@@ -57,7 +64,6 @@ class JobSearchPresenter {
     return jobs;
   }
 
-  // BUG: not fully implemented for now
   Future<void> toggleSaved(int index, bool isSaved) async {
     await SearchableJob.toggleSaved(index, isSaved);
     jobs.firstWhere((test) => test.index == index).isSaved = isSaved;

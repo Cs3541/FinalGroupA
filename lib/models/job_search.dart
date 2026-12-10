@@ -47,4 +47,43 @@ class SearchableJob {
           "isSaved": isSaved,
         }, SetOptions(merge: true));
   }
+
+  static Future<bool> isJobSaved(
+    int index,
+    CollectionReference<Map<String, dynamic>>? savedDocData,
+  ) async {
+    final userId = _auth.currentUser?.uid;
+    if (savedDocData == null || userId == null) {
+      return false;
+    }
+
+    try {
+      DocumentSnapshot<Map<String, dynamic>> jobData = await savedDocData
+          .doc(index.toString())
+          .get();
+      return jobData.data()?["isSaved"] ?? false;
+    } catch (e) {
+      print("Ew. ");
+      return false;
+    }
+  }
+
+  // used to make all collection data for a user's saved jobs local
+  static Future<CollectionReference<Map<String, dynamic>>>
+  getSavedJobData() async {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) {
+      return Future.value(null);
+    }
+
+    try {
+      CollectionReference<Map<String, dynamic>> result = _firestore
+          .collection("users")
+          .doc(userId)
+          .collection("savedJobs");
+      return result;
+    } catch (e) {
+      return Future.value(null);
+    }
+  }
 }
