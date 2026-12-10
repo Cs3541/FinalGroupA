@@ -4,7 +4,8 @@ import 'package:csv/csv.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 class JobSearchPresenter {
-  final List<SearchableJob> _jobs = [];
+  // should contain all jobs loaded from the dataset
+  List<SearchableJob> jobs = [];
 
   // grabs all the jobs from the csv and converts them into SearchableJobs
   // hopefully ~900 instances isn't that bad on memory
@@ -14,32 +15,48 @@ class JobSearchPresenter {
     );
 
     // each row will become its first class (except the first one waffle that one)
-    List<List<dynamic>> rows = const CsvToListConverter().convert(rawCsv);
+    List<List<dynamic>> rows = const CsvToListConverter().convert(
+      rawCsv,
+      eol: "\n",
+    );
 
     // DELETE THIS WHEN ANNIE CLEANS THE DATA
     rows.removeAt(0);
 
+    print("the method is running here");
+    print(rawCsv);
     int currentRow = 0;
 
+    jobs.clear();
+
     for (List<dynamic> row in rows) {
-      SearchableJob job = SearchableJob(
-        jobName: row.elementAt(0),
-        companyScore: double.parse((row.elementAt(1))),
-        companyName: row.elementAt(2),
-        location: row.elementAt(3),
-        daySincePosted: row.elementAt(4),
-        salary: row.elementAt(5),
-        // BUG: should eventually be fetched from database
-        isSaved: false,
-        index: currentRow,
-      );
-      _jobs.add(job);
-      currentRow += 1;
+      try {
+        // without this, the code blows up :)
+        double score = double.tryParse(row.elementAt(1).toString().trim()) ?? 0;
+        jobs.add(
+          SearchableJob(
+            jobName: row.elementAt(0),
+            companyScore: score,
+            companyName: row.elementAt(2),
+            location: row.elementAt(3),
+            daySincePosted: row.elementAt(4),
+            salary: row.elementAt(5),
+            // BUG: should eventually be fetched from database
+            isSaved: false,
+            index: currentRow,
+          ),
+        );
+      } catch (e, stackTrace) {
+        print("Error processing row $currentRow: $e");
+        print(stackTrace);
+      } finally {
+        currentRow += 1;
+      }
     }
   }
 
   List<SearchableJob> getJobs() {
-    return _jobs;
+    return jobs;
   }
 
   // unimplemented for now

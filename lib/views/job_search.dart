@@ -13,11 +13,18 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
   final JobSearchPresenter _jobSearchPresenter = JobSearchPresenter();
   List<SearchableJob> displayedJobs = [];
   bool _isLoading = true;
+  String searchFilter = "";
 
   final TextEditingController _searchController = TextEditingController();
 
   void _searchJobs() {
-    displayedJobs = _jobSearchPresenter.getJobs();
+    searchFilter = _searchController.text;
+    displayedJobs = _jobSearchPresenter
+        .getJobs()
+        .where((a) => a.jobName.contains(searchFilter))
+        .toList();
+    print(_jobSearchPresenter.getJobs());
+    print(displayedJobs.length);
   }
 
   @override
