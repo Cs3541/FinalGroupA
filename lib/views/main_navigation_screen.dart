@@ -7,6 +7,7 @@ import 'package:awesomejobs/widgets/reloadable_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:awesomejobs/views/city_comparison_screen.dart';
 
+import 'sounds_screen.dart';
 import 'home_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -25,6 +26,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     JobSearchScreen(controller: ReloadScreenNotifier()),
     JobTrackerScreen(controller: ReloadScreenNotifier()),
     CareerGoalsScreen(),
+    SoundsScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -74,6 +76,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             icon: Icon(Icons.track_changes_outlined),
             backgroundColor: bgColor,
             label: 'Career Goals',
+          ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.music_note),
+            label: 'Sounds',
           ),
         ],
       ),
