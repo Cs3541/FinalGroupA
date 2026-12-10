@@ -8,6 +8,10 @@ class SearchableJob {
   final String daySincePosted;
   // because the csv provides an estimated salary range, a String makes most sense, even if it looks dumb interally
   final String salary;
+  // the row that the line is on the csv (starts at 0 with the first real entry)
+  final int index;
+  // when true, ends up on a saved jobs area
+  bool isSaved;
 
   SearchableJob({
     required this.jobName,
@@ -16,5 +20,7 @@ class SearchableJob {
     required this.location,
     required this.daySincePosted,
     required this.salary,
+    required this.index,
+    required this.isSaved,
   });
 }

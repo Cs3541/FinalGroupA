@@ -19,6 +19,8 @@ class JobSearchPresenter {
     // DELETE THIS WHEN ANNIE CLEANS THE DATA
     rows.removeAt(0);
 
+    int currentRow = 0;
+
     for (List<dynamic> row in rows) {
       SearchableJob job = SearchableJob(
         jobName: row.elementAt(0),
@@ -27,12 +29,19 @@ class JobSearchPresenter {
         location: row.elementAt(3),
         daySincePosted: row.elementAt(4),
         salary: row.elementAt(5),
+        // BUG: should eventually be fetched from database
+        isSaved: false,
+        index: currentRow,
       );
       _jobs.add(job);
+      currentRow += 1;
     }
   }
 
   List<SearchableJob> getJobs() {
     return _jobs;
   }
+
+  // unimplemented for now
+  Future<void> toggleSaved(int index) async {}
 }
