@@ -21,9 +21,12 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
     searchFilter = _searchController.text;
     displayedJobs = _jobSearchPresenter
         .getJobs()
-        .where((a) => a.jobName.contains(searchFilter))
+        .where(
+          (a) => a.jobName.toLowerCase().contains(
+            searchFilter.trim().toLowerCase(),
+          ),
+        )
         .toList();
-    print(displayedJobs.length);
   }
 
   @override
@@ -97,10 +100,21 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
                                   child: ListTile(
                                     // this displays title of the assignment
                                     // so this is probably where text formatting code goes???
-                                    title: Text(
-                                      "${displayedJobs[index].companyName} - ${displayedJobs[index].jobName}",
-                                      style: _getStyle(
-                                        displayedJobs[index].isSaved,
+                                    title: Text.rich(
+                                      TextSpan(
+                                        children: <TextSpan>[
+                                          TextSpan(
+                                            text:
+                                                "${displayedJobs[index].companyName} ",
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: displayedJobs[index].jobName,
+                                            style: TextStyle(),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                     trailing: SizedBox(
