@@ -23,8 +23,6 @@ class JobSearchPresenter {
     // DELETE THIS WHEN ANNIE CLEANS THE DATA
     rows.removeAt(0);
 
-    print("the method is running here");
-    print(rawCsv);
     int currentRow = 0;
 
     jobs.clear();
@@ -35,9 +33,9 @@ class JobSearchPresenter {
         double score = double.tryParse(row.elementAt(1).toString().trim()) ?? 0;
         jobs.add(
           SearchableJob(
-            jobName: row.elementAt(0),
+            companyName: row.elementAt(0),
             companyScore: score,
-            companyName: row.elementAt(2),
+            jobName: row.elementAt(2),
             location: row.elementAt(3),
             daySincePosted: row.elementAt(4),
             salary: row.elementAt(5),

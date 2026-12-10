@@ -17,13 +17,12 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
 
   final TextEditingController _searchController = TextEditingController();
 
-  void _searchJobs() {
+  Future<void> _searchJobs() async {
     searchFilter = _searchController.text;
     displayedJobs = _jobSearchPresenter
         .getJobs()
         .where((a) => a.jobName.contains(searchFilter))
         .toList();
-    print(_jobSearchPresenter.getJobs());
     print(displayedJobs.length);
   }
 
@@ -78,7 +77,10 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
                         const SizedBox(height: 12),
 
                         ElevatedButton(
-                          onPressed: _searchJobs,
+                          onPressed: () {
+                            _searchJobs();
+                            setState(() {});
+                          },
                           child: const Text('Search'),
                         ),
 
@@ -96,7 +98,7 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
                                     // this displays title of the assignment
                                     // so this is probably where text formatting code goes???
                                     title: Text(
-                                      displayedJobs[index].jobName,
+                                      "${displayedJobs[index].companyName} - ${displayedJobs[index].jobName}",
                                       style: _getStyle(
                                         displayedJobs[index].isSaved,
                                       ),
