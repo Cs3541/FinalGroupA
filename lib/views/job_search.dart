@@ -11,7 +11,14 @@ class JobSearchScreen extends StatefulWidget {
 
 class _JobSearchScreenState extends State<JobSearchScreen> {
   final JobSearchPresenter _jobSearchPresenter = JobSearchPresenter();
+  List<SearchableJob> displayedJobs = [];
   bool _isLoading = true;
+
+  final TextEditingController _searchController = TextEditingController();
+
+  void _searchJobs() {
+    displayedJobs = _jobSearchPresenter.getJobs();
+  }
 
   @override
   void initState() {
@@ -21,6 +28,7 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
 
   Future<void> _loadData() async {
     await _jobSearchPresenter.loadJobs();
+    displayedJobs = _jobSearchPresenter.getJobs();
     setState(() {
       _isLoading = false;
     }); // Updates the dialog UI
@@ -35,70 +43,88 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    List<SearchableJob> displayedJobs = _jobSearchPresenter.getJobs();
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Software Engineering Jobs"),
+        title: const Text("Search Software Engineering Jobs"),
         actions: [],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Expanded(
-                  child: Column(
-                    children: [
-                      Text("Search Jobs"),
-                      Expanded(
-                        child: ListView.builder(
-                          itemCount: displayedJobs.length,
-                          itemBuilder: (context, index) {
-                            final assignment = displayedJobs[index];
-                            return Card(
-                              //color: Color.fromARGB(255, 230, 255, 231),
-                              child: Padding(
-                                padding: const EdgeInsets.all(14.0),
-                                child: ListTile(
-                                  // this displays title of the assignment
-                                  // so this is probably where text formatting code goes???
-                                  title: Text(
-                                    displayedJobs[index].jobName,
-                                    style: _getStyle(
-                                      displayedJobs[index].isSaved,
+          : Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        TextField(
+                          controller: _searchController,
+                          decoration: const InputDecoration(
+                            labelText: 'Job Title',
+                            hintText: 'Example: Software Engineer',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        ElevatedButton(
+                          onPressed: _searchJobs,
+                          child: const Text('Search'),
+                        ),
+
+                        const SizedBox(height: 24),
+                        Expanded(
+                          child: ListView.builder(
+                            itemCount: displayedJobs.length,
+                            itemBuilder: (context, index) {
+                              final assignment = displayedJobs[index];
+                              return Card(
+                                //color: Color.fromARGB(255, 230, 255, 231),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(14.0),
+                                  child: ListTile(
+                                    // this displays title of the assignment
+                                    // so this is probably where text formatting code goes???
+                                    title: Text(
+                                      displayedJobs[index].jobName,
+                                      style: _getStyle(
+                                        displayedJobs[index].isSaved,
+                                      ),
                                     ),
-                                  ),
-                                  trailing: SizedBox(
-                                    width: 196,
-                                    child: Row(
-                                      spacing: 64,
-                                      children: [
-                                        Expanded(
-                                          child: Checkbox(
-                                            value: assignment.isSaved,
-                                            onChanged: (_) async {
-                                              await _jobSearchPresenter
-                                                  .toggleSaved(
-                                                    assignment.index,
-                                                  );
-                                              setState(() {});
-                                            },
+                                    trailing: SizedBox(
+                                      width: 196,
+                                      child: Row(
+                                        spacing: 64,
+                                        children: [
+                                          Expanded(
+                                            child: Checkbox(
+                                              value: assignment.isSaved,
+                                              onChanged: (_) async {
+                                                await _jobSearchPresenter
+                                                    .toggleSaved(
+                                                      assignment.index,
+                                                    );
+                                                setState(() {});
+                                              },
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
     );
   }
