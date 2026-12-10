@@ -43,6 +43,7 @@ dependencies:
   firebase_database: ^12.1.0
   cloud_firestore: ^6.1.0
   csv: ^6.0.0
+  audioplayers: ^6.5.1
 
 dev_dependencies:
   flutter_test:
@@ -69,6 +70,7 @@ flutter:
   assets:
     - assets/Software Engineer Salaries.csv
     - assets/Future of Jobs AI Dataset.csv
+    - assets/audio/
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
