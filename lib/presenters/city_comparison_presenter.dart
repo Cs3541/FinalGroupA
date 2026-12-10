@@ -75,4 +75,50 @@ class CityComparisonPresenter {
           next.value > current.value ? next : current,
     );
   }
+
+  String getState(String location) {
+    final parts = location.split(',');
+
+    if (parts.length < 2) {
+      return '';
+    }
+
+    return parts.last.trim();
+  }
+
+  List<String> availableStates(
+    Map<String, double> cityAverages,
+  ) {
+    final states = cityAverages.keys
+        .map(getState)
+        .where((state) => state.isNotEmpty)
+        .toSet()
+        .toList();
+
+    states.sort();
+
+    return states;
+  }
+
+  List<MapEntry<String, double>> filterAndSortResults({
+    required Map<String, double> cityAverages,
+    required String? state,
+    required bool highToLow,
+  }) {
+    var results = cityAverages.entries.toList();
+
+    if (state != null) {
+      results = results.where((entry) {
+        return getState(entry.key) == state;
+      }).toList();
+    }
+
+    results.sort(
+      highToLow
+          ? (a, b) => b.value.compareTo(a.value)
+          : (a, b) => a.value.compareTo(b.value),
+    );
+
+    return results;
+  }
 }
