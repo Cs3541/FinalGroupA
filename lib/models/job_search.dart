@@ -50,7 +50,7 @@ class SearchableJob {
 
   static Future<bool> isJobSaved(
     int index,
-    CollectionReference<Map<String, dynamic>>? savedDocData,
+    Map<String, Map<String, dynamic>>? savedDocData,
   ) async {
     final userId = _auth.currentUser?.uid;
     if (savedDocData == null || userId == null) {
@@ -58,10 +58,8 @@ class SearchableJob {
     }
 
     try {
-      DocumentSnapshot<Map<String, dynamic>> jobData = await savedDocData
-          .doc(index.toString())
-          .get();
-      return jobData.data()?["isSaved"] ?? false;
+      bool jobData = await savedDocData[index.toString()]?["isSaved"] ?? false;
+      return jobData;
     } catch (e) {
       print("Ew. ");
       return false;
@@ -69,19 +67,19 @@ class SearchableJob {
   }
 
   // used to make all collection data for a user's saved jobs local
-  static Future<CollectionReference<Map<String, dynamic>>>
-  getSavedJobData() async {
+  static Future<Map<String, Map<String, dynamic>>> getSavedJobData() async {
     final userId = _auth.currentUser?.uid;
     if (userId == null) {
       return Future.value(null);
     }
 
     try {
-      CollectionReference<Map<String, dynamic>> result = _firestore
+      final QuerySnapshot<Map<String, dynamic>> snapshot = await _firestore
           .collection("users")
           .doc(userId)
-          .collection("savedJobs");
-      return result;
+          .collection("savedJobs")
+          .get();
+      return {for (final doc in snapshot.docs) doc.id: doc.data()};
     } catch (e) {
       return Future.value(null);
     }

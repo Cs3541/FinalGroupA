@@ -10,7 +10,7 @@ class JobSearchPresenter {
   List<SearchableJob> jobs = [];
   // grabs ALL doc data from savedJobs and puts it here, then runs local checks
   // because ~900 database calls does NOT play nice
-  CollectionReference<Map<String, dynamic>>? savedDocData;
+  Map<String, Map<String, dynamic>>? savedDocData;
 
   // grabs all the jobs from the csv and converts them into SearchableJobs
   // hopefully ~900 instances isn't that bad on memory
