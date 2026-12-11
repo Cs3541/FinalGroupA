@@ -75,51 +75,6 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
     super.dispose();
   }
 
-  String _getState(String location) {
-  final parts = location.split(',');
-
-  if (parts.length < 2) {
-    return '';
-  }
-
-  return parts.last.trim();
-}
-
-List<MapEntry<String, double>> _filteredResults() {
-  var results = _cityAverages.entries.toList();
-
-  // Filter by state
-  if (_selectedState != null) {
-    results = results.where((entry) {
-      return _getState(entry.key) == _selectedState;
-    }).toList();
-  }
-
-  // Sort by salary
-  if (_salarySort == 'High to Low') {
-    results.sort(
-      (a, b) => b.value.compareTo(a.value),
-    );
-  } else {
-    results.sort(
-      (a, b) => a.value.compareTo(b.value),
-    );
-  }
-
-  return results;
-}
-
-List<String> _availableStates() {
-  final states = _cityAverages.keys
-      .map(_getState)
-      .where((state) => state.isNotEmpty)
-      .toSet()
-      .toList();
-
-  states.sort();
-
-  return states;
-}
 
   @override
   Widget build(BuildContext context) {
@@ -231,7 +186,7 @@ List<String> _availableStates() {
                               child: Text('All States'),
                             ),
 
-                            ..._availableStates().map(
+                            ..._presenter.availableStates(_cityAverages).map(
                               (state) => DropdownMenuItem<String?>(
                                 value: state,
                                 child: Text(state),
@@ -296,7 +251,11 @@ List<String> _availableStates() {
 
                         const SizedBox(height: 12),
 
-                        ..._filteredResults().map(
+                        ..._presenter.filterAndSortResults(
+                            cityAverages: _cityAverages,
+                            state: _selectedState,
+                            highToLow: _salarySort == 'High to Low',
+                          ).map(
                           (entry) => Card(
                             child: ListTile(
                               leading: const Icon(
