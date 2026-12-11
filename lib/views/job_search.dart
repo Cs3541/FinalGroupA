@@ -79,77 +79,93 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
 
                         const SizedBox(height: 12),
 
-                        ElevatedButton(
+                        ElevatedButton.icon(
                           onPressed: () {
                             _searchJobs();
                             setState(() {});
                           },
-                          child: const Text('Search'),
+                          icon: const Icon(Icons.search),
+                          label: const Text('Search'),
                         ),
 
                         const SizedBox(height: 24),
-                        Expanded(
-                          child: ListView.builder(
-                            itemCount: displayedJobs.length,
-                            itemBuilder: (context, index) {
-                              final assignment = displayedJobs[index];
-                              return Card(
-                                //color: Color.fromARGB(255, 230, 255, 231),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(14.0),
-                                  child: ListTile(
-                                    // this displays title of the assignment
-                                    // so this is probably where text formatting code goes???
-                                    title: Text.rich(
-                                      TextSpan(
-                                        children: <TextSpan>[
-                                          TextSpan(
-                                            text:
-                                                "${displayedJobs[index].companyName} ",
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          TextSpan(
-                                            text: displayedJobs[index].jobName,
-                                            style: TextStyle(),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    trailing: SizedBox(
-                                      width: 196,
-                                      child: Row(
-                                        spacing: 64,
-                                        children: [
-                                          Expanded(
-                                            child: Checkbox(
-                                              value: assignment.isSaved,
-                                              onChanged: (_) async {
-                                                await _jobSearchPresenter
-                                                    .toggleSaved(
-                                                      assignment.index,
-                                                      !assignment.isSaved,
-                                                    );
-                                                setState(() {});
-                                              },
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
+                        buildChildren(),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
+    );
+  }
+
+  // returns all searchable jobs that match current filter, or a different text message if filter is empty or nothing matches filter.
+  Expanded buildChildren() {
+    // empty filter
+    if (searchFilter == "") {
+      return Expanded(
+        child: Text("Type a job name, then press Search to see results."),
+      );
+      // no matching results
+    } else if (displayedJobs.isEmpty) {
+      return Expanded(
+        child: Text("No jobs match your filter. Try shortening your search."),
+      );
+    }
+    // otherwise, all the matching jobs!
+    return Expanded(
+      child: ListView.builder(
+        itemCount: displayedJobs.length,
+        itemBuilder: (context, index) {
+          final assignment = displayedJobs[index];
+          return Card(
+            //color: Color.fromARGB(255, 230, 255, 231),
+            child: Padding(
+              padding: const EdgeInsets.all(14.0),
+              child: ListTile(
+                // this displays title of the assignment
+                // so this is probably where text formatting code goes???
+                title: Text.rich(
+                  TextSpan(
+                    children: <TextSpan>[
+                      TextSpan(
+                        text: "${displayedJobs[index].companyName}\n",
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      TextSpan(
+                        text: displayedJobs[index].jobName,
+                        style: TextStyle(),
+                      ),
+                    ],
+                  ),
+                ),
+                trailing: SizedBox(
+                  width: 320,
+                  child: Row(
+                    spacing: 32,
+                    children: [
+                      Expanded(child: Text(displayedJobs[index].location)),
+                      Expanded(child: Text(displayedJobs[index].salary)),
+                      Expanded(
+                        child: Checkbox(
+                          value: assignment.isSaved,
+                          onChanged: (_) async {
+                            await _jobSearchPresenter.toggleSaved(
+                              assignment.index,
+                              !assignment.isSaved,
+                            );
+                            setState(() {});
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

@@ -39,6 +39,10 @@ class JobSearchPresenter {
         // without this, the code blows up :)
         double score = double.tryParse(row.elementAt(1).toString().trim()) ?? 0;
         bool isSaved = await SearchableJob.isJobSaved(currentRow, savedDocData);
+        String salary = row.elementAt(5).toString();
+        if (salary.contains("(")) {
+          salary = salary.substring(0, salary.indexOf("("));
+        }
         jobs.add(
           SearchableJob(
             companyName: row.elementAt(0),
@@ -46,7 +50,7 @@ class JobSearchPresenter {
             jobName: row.elementAt(2),
             location: row.elementAt(3),
             daySincePosted: row.elementAt(4),
-            salary: row.elementAt(5),
+            salary: salary,
             isSaved: isSaved,
             index: currentRow,
           ),
