@@ -118,10 +118,14 @@ class SearchableJob {
     }
 
     try {
-      DateTime jobData = await savedDocData[index.toString()]?["interviewDate"];
-      return jobData;
+      Timestamp? jobData =
+          await savedDocData[index.toString()]?["interviewDate"];
+      if (jobData != null) {
+        return jobData.toDate();
+      }
+      return null;
     } catch (e) {
-      print("No interview date found.");
+      print("No interview date found. Also $e");
       return null;
     }
   }

@@ -85,7 +85,7 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
         itemBuilder: (context, index) {
           final assignment = displayedJobs[index];
           // formats how interview date displays (and handles if date is null)
-          String interviewDateDisplay = "No interview scheduled. ";
+          String interviewDateDisplay = "No interview scheduled ";
           if (displayedJobs[index].interviewDate != null) {
             interviewDateDisplay =
                 "Interview on ${displayedJobs[index].interviewDate!.month}/${displayedJobs[index].interviewDate!.day} ";
@@ -150,11 +150,6 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
     newConfidenceLevel = _jobSearchPresenter.jobs
         .firstWhere((test) => test.index == assignmentIndex)
         .confidenceLevel;
-    String interviewDateDisplay = "No interview scheduled. ";
-    if (displayedJobs[displayedJobIndex].interviewDate != null) {
-      interviewDateDisplay =
-          "Interview on ${displayedJobs[displayedJobIndex].interviewDate!.month}/${displayedJobs[displayedJobIndex].interviewDate!.day} ";
-    }
     showDialog(
       context: context,
       builder: (context) {
@@ -182,9 +177,13 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     ElevatedButton.icon(
-                      onPressed: _pickDate,
+                      onPressed: () async {
+                        if (await _pickDate()) {
+                          setDialogState(() {});
+                        }
+                      },
                       icon: Icon(Icons.calendar_month),
-                      label: Text(interviewDateDisplay),
+                      label: Text(_jobInterviewDateFormatter()),
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(context),
@@ -221,7 +220,8 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
   }
 
   // used to select an interview date for a given job
-  Future<void> _pickDate() async {
+  // returns true if the dialogState needs to be updated (which is whenever a new date is selected)
+  Future<bool> _pickDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: newInterviewDate ?? DateTime.now(),
@@ -230,9 +230,20 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
     );
 
     if (picked != null && picked != newInterviewDate) {
-      setState(() {
-        newInterviewDate = picked;
-      });
+      newInterviewDate = picked;
+      return true;
     }
+    return false;
+  }
+
+  // used so that the stateful widget that contains the editJob interview date button updates properly
+  // now based off of newInterviewDate so it updates immediately when the calendar is changed!
+  String _jobInterviewDateFormatter() {
+    String interviewDateDisplay = "No interview scheduled";
+    if (newInterviewDate != null) {
+      interviewDateDisplay =
+          "Interview on ${newInterviewDate!.month}/${newInterviewDate!.day}";
+    }
+    return interviewDateDisplay;
   }
 }
