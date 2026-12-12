@@ -1,5 +1,6 @@
 import 'package:awesomejobs/views/career_goals.dart';
 import 'package:awesomejobs/views/job_search.dart';
+import 'package:awesomejobs/views/job_tracker.dart';
 import 'package:flutter/material.dart';
 import 'package:awesomejobs/views/city_comparison_screen.dart';
 
@@ -19,6 +20,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     HomeScreen(),
     CityComparisonScreen(),
     JobSearchScreen(),
+    JobTrackerScreen(),
     CareerGoalsScreen(),
   ];
 
@@ -54,6 +56,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             icon: Icon(Icons.search),
             backgroundColor: bgColor,
             label: 'Job Search',
+          ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.list_alt),
+            backgroundColor: bgColor,
+            label: 'Job Tracker',
           ),
 
           BottomNavigationBarItem(

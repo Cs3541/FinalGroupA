@@ -1,0 +1,168 @@
+import 'package:awesomejobs/models/job_search.dart';
+import 'package:awesomejobs/presenters/job_search.dart';
+import 'package:flutter/material.dart';
+
+class JobTrackerScreen extends StatefulWidget {
+  const JobTrackerScreen({super.key});
+
+  @override
+  State<StatefulWidget> createState() => _JobTrackerScreenState();
+}
+
+class _JobTrackerScreenState extends State<JobTrackerScreen> {
+  final JobSearchPresenter _jobSearchPresenter = JobSearchPresenter();
+  List<SearchableJob> displayedJobs = [];
+  bool _isLoading = true;
+  String searchFilter = "";
+
+  final TextEditingController _searchController = TextEditingController();
+
+  Future<void> _searchJobs() async {
+    searchFilter = _searchController.text;
+    displayedJobs = _jobSearchPresenter
+        .getJobs()
+        .where(
+          (a) => a.jobName.toLowerCase().contains(
+            searchFilter.trim().toLowerCase(),
+          ),
+        )
+        .toList();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    await _jobSearchPresenter.loadJobs();
+    displayedJobs = _jobSearchPresenter.getJobs();
+    setState(() {
+      _isLoading = false;
+    }); // Updates the dialog UI
+  }
+
+  TextStyle _getStyle(bool isCompleted) {
+    if (isCompleted) {
+      return TextStyle(decoration: TextDecoration.lineThrough);
+    }
+    return TextStyle();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Job Tracker"), actions: []),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        TextField(
+                          controller: _searchController,
+                          decoration: const InputDecoration(
+                            labelText: 'Job Title',
+                            hintText: 'Example: Software Engineer',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            _searchJobs();
+                            setState(() {});
+                          },
+                          icon: const Icon(Icons.search),
+                          label: const Text('Search'),
+                        ),
+
+                        const SizedBox(height: 24),
+                        buildChildren(),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+
+  // returns all searchable jobs that match current filter, or a different text message if filter is empty or nothing matches filter.
+  Expanded buildChildren() {
+    // empty filter
+    if (searchFilter == "") {
+      return Expanded(
+        child: Text("Type a job name, then press Search to see results."),
+      );
+      // no matching results
+    } else if (displayedJobs.isEmpty) {
+      return Expanded(
+        child: Text("No jobs match your filter. Try shortening your search."),
+      );
+    }
+    // otherwise, all the matching jobs!
+    return Expanded(
+      child: ListView.builder(
+        itemCount: displayedJobs.length,
+        itemBuilder: (context, index) {
+          final assignment = displayedJobs[index];
+          return Card(
+            //color: Color.fromARGB(255, 230, 255, 231),
+            child: Padding(
+              padding: const EdgeInsets.all(14.0),
+              child: ListTile(
+                // this displays title of the assignment
+                // so this is probably where text formatting code goes???
+                title: Text.rich(
+                  TextSpan(
+                    children: <TextSpan>[
+                      TextSpan(
+                        text: "${displayedJobs[index].companyName}\n",
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      TextSpan(
+                        text: displayedJobs[index].jobName,
+                        style: TextStyle(),
+                      ),
+                    ],
+                  ),
+                ),
+                trailing: SizedBox(
+                  width: 320,
+                  child: Row(
+                    spacing: 32,
+                    children: [
+                      Expanded(child: Text(displayedJobs[index].location)),
+                      Expanded(child: Text(displayedJobs[index].salary)),
+                      Expanded(
+                        child: Checkbox(
+                          value: assignment.isSaved,
+                          onChanged: (_) async {
+                            await _jobSearchPresenter.toggleSaved(
+                              assignment.index,
+                              !assignment.isSaved,
+                            );
+                            setState(() {});
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
