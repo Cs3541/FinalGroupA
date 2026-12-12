@@ -40,6 +40,7 @@ class _JobSearchScreenState extends ReloadableScreenState<JobSearchScreen> {
   Future<void> _loadData() async {
     await _jobSearchPresenter.loadJobs();
     displayedJobs = _jobSearchPresenter.getJobs();
+    _searchJobs();
     setState(() {
       _isLoading = false;
     }); // Updates the dialog UI
