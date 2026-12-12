@@ -1,36 +1,22 @@
 import 'package:awesomejobs/models/job_search.dart';
 import 'package:awesomejobs/presenters/job_search.dart';
+import 'package:awesomejobs/widgets/reloadable_screen.dart';
 import 'package:flutter/material.dart';
 
-// used to refresh this screen whenever it is selected from main navigation
-// this ensures it's up to date with any new saved jobs
-// a similar function will probably have to be added to job search
-class JobTrackerNotifier extends ChangeNotifier {
-  void reloadData() => notifyListeners();
-}
-
-class JobTrackerScreen extends StatefulWidget {
-  final JobTrackerNotifier controller;
-  const JobTrackerScreen({super.key, required this.controller});
+class JobTrackerScreen extends ReloadableScreen {
+  JobTrackerScreen({super.key, required super.controller});
 
   @override
   State<StatefulWidget> createState() => _JobTrackerScreenState();
 }
 
-class _JobTrackerScreenState extends State<JobTrackerScreen> {
+class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
   final JobSearchPresenter _jobSearchPresenter = JobSearchPresenter();
   List<SearchableJob> displayedJobs = [];
   bool _isLoading = true;
   String searchFilter = "";
 
   final TextEditingController _searchController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    widget.controller.addListener(_loadData);
-    _loadData();
-  }
 
   Future<void> _loadData() async {
     await _jobSearchPresenter.loadJobs();
@@ -139,12 +125,5 @@ class _JobTrackerScreenState extends State<JobTrackerScreen> {
         },
       ),
     );
-  }
-
-  // might need to remove this if android emulator doesn't work
-  @override
-  void dispose() {
-    widget.controller.removeListener(_loadData);
-    super.dispose();
   }
 }

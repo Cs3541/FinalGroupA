@@ -3,6 +3,7 @@ import 'dart:js_interop';
 import 'package:awesomejobs/views/career_goals.dart';
 import 'package:awesomejobs/views/job_search.dart';
 import 'package:awesomejobs/views/job_tracker.dart';
+import 'package:awesomejobs/widgets/reloadable_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:awesomejobs/views/city_comparison_screen.dart';
 
@@ -21,8 +22,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   final List<Widget> _screens = [
     HomeScreen(),
     CityComparisonScreen(),
-    JobSearchScreen(),
-    JobTrackerScreen(controller: JobTrackerNotifier()),
+    JobSearchScreen(controller: ReloadScreenNotifier()),
+    JobTrackerScreen(controller: ReloadScreenNotifier()),
     CareerGoalsScreen(),
   ];
 

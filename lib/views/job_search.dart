@@ -1,9 +1,10 @@
 import 'package:awesomejobs/models/job_search.dart';
 import 'package:awesomejobs/presenters/job_search.dart';
+import 'package:awesomejobs/widgets/reloadable_screen.dart';
 import 'package:flutter/material.dart';
 
-class JobSearchScreen extends StatefulWidget {
-  const JobSearchScreen({super.key});
+class JobSearchScreen extends ReloadableScreen {
+  JobSearchScreen({super.key, required super.controller});
 
   @override
   State<StatefulWidget> createState() => _JobSearchScreenState();
