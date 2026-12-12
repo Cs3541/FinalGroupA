@@ -112,9 +112,9 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       TextSpan(
-                        text: _jobConfidenceLevelFormatter(
-                          displayedJobs[index].confidenceLevel,
-                        ),
+                        text:
+                            displayedJobs[index].confidenceLevel ??
+                            confidenceLevelNames[2],
                         style: TextStyle(),
                       ),
                     ],
@@ -176,75 +176,71 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
                 ),
               ),
               actions: [
-                Padding(
-                  padding: EdgeInsetsGeometry.all(8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      ElevatedButton.icon(
-                        onPressed: () async {
-                          if (await _pickDate()) {
-                            setDialogState(() {});
-                          }
-                        },
-                        icon: Icon(Icons.calendar_month),
-                        label: Text(_jobInterviewDateFormatter()),
+                Column(
+                  spacing: 8,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: () async {
+                        if (await _pickDate()) {
+                          setDialogState(() {});
+                        }
+                      },
+                      icon: Icon(Icons.calendar_month),
+                      label: Text(_jobInterviewDateFormatter()),
+                    ),
+                    DropdownMenu<String>(
+                      initialSelection: newConfidenceLevel.toString(),
+                      label: const Text(
+                        'How confident are you for this interview?',
                       ),
-                      DropdownMenu<String>(
-                        initialSelection: newConfidenceLevel.toString(),
-                        label: const Text('Select Quantity'),
-                        onSelected: (String? value) {
-                          if (value != null) {
-                            setState(() => newConfidenceLevel = value);
-                          }
-                        },
-                        dropdownMenuEntries: confidenceLevelNames.map((
-                          String levelName,
-                        ) {
-                          return DropdownMenuEntry<String>(
-                            value: levelName,
-                            label: levelName.toString(),
-                          );
-                        }).toList(),
-                      ),
-                      /*ElevatedButton.icon(
-                        onPressed: () async {
-                          if (await _pickConfidenceLevel()) {
-                            setDialogState(() {});
-                          }
-                        },
-                        icon: Icon(Icons.connect_without_contact_outlined),
-                        label: Text(
-                          _jobConfidenceLevelFormatter(newConfidenceLevel),
+                      onSelected: (String? value) {
+                        if (value != null) {
+                          setState(() => newConfidenceLevel = value);
+                        }
+                      },
+                      dropdownMenuEntries: confidenceLevelNames.map((
+                        String levelName,
+                      ) {
+                        return DropdownMenuEntry<String>(
+                          value: levelName,
+                          label: levelName.toString(),
+                        );
+                      }).toList(),
+                    ),
+                    Row(
+                      spacing: 8,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text("Cancel"),
                         ),
-                      ),*/
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text("Cancel"),
-                      ),
-                      TextButton(
-                        onPressed: () async {
-                          setState(() {
-                            if (newInterviewDate != null) {
-                              _jobSearchPresenter.editInterviewDate(
-                                assignmentIndex,
-                                newInterviewDate!,
-                              );
-                            }
-                            if (newConfidenceLevel != 0) {
-                              _jobSearchPresenter.editConfidenceLevel(
-                                assignmentIndex,
-                                newConfidenceLevel,
-                              );
-                            }
-                          });
-                          Navigator.pop(context);
-                        },
-                        child: const Text("Save"),
-                      ),
-                    ],
-                  ),
+                        TextButton(
+                          onPressed: () async {
+                            setState(() {
+                              if (newInterviewDate != null) {
+                                _jobSearchPresenter.editInterviewDate(
+                                  assignmentIndex,
+                                  newInterviewDate!,
+                                );
+                              }
+                              if (newConfidenceLevel != null) {
+                                _jobSearchPresenter.editConfidenceLevel(
+                                  assignmentIndex,
+                                  newConfidenceLevel!,
+                                );
+                              }
+                            });
+                            Navigator.pop(context);
+                          },
+                          child: const Text("Save"),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ],
             );
@@ -271,23 +267,6 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
     return false;
   }
 
-  // used to select a confidence level for a given job
-  // returns true if the dialogState needs to be updated (which is whenever a new date is selected)
-  Future<bool> _pickConfidenceLevel() async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: newInterviewDate ?? DateTime.now(),
-      firstDate: DateTime(2026),
-      lastDate: DateTime(2126),
-    );
-
-    if (picked != null && picked != newInterviewDate) {
-      newInterviewDate = picked;
-      return true;
-    }
-    return false;
-  }
-
   // used so that the stateful widget that contains the editJob interview date button updates properly
   // now based off of newInterviewDate so it updates immediately when the calendar is changed!
   String _jobInterviewDateFormatter() {
@@ -297,19 +276,5 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
           "Interview on ${newInterviewDate!.month}/${newInterviewDate!.day}";
     }
     return interviewDateDisplay;
-  }
-
-  // used for the statefulwidget but the confidence level display
-  String _jobConfidenceLevelFormatter(int displayConfidenceLevel) {
-    final List<String> confidenceLevelNames = [
-      "Utterly unprepared", // 0 (confidence level 1)
-      "Barely ready",
-      "Decently confident",
-      "Pretty ready",
-      "Absolutely prepared", // 4 (confidence level 5)
-    ];
-    String result =
-        confidenceLevelNames[(displayConfidenceLevel - 1).clamp(0, 4)];
-    return result;
   }
 }

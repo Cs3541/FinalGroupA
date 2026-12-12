@@ -18,7 +18,7 @@ class SearchableJob {
   // interview date (doesn't have to exist)
   DateTime? interviewDate;
   // confidence level (1-5, defaults to 3; will have a dictionary that translates these levels to actual string descriptors)
-  int confidenceLevel;
+  String? confidenceLevel;
 
   SearchableJob({
     required this.jobName,
@@ -74,7 +74,7 @@ class SearchableJob {
 
   static Future<void> editConfidenceLevel(
     int index,
-    int confidenceLevel,
+    String confidenceLevel,
   ) async {
     final userId = _auth.currentUser?.uid;
     if (userId == null) {
@@ -130,22 +130,22 @@ class SearchableJob {
     }
   }
 
-  static Future<int> getConfidenceLevel(
+  static Future<String?> getConfidenceLevel(
     int index,
     Map<String, Map<String, dynamic>>? savedDocData,
   ) async {
     final userId = _auth.currentUser?.uid;
     if (savedDocData == null || userId == null) {
-      return 0;
+      return null;
     }
 
     try {
-      int jobData =
-          await savedDocData[index.toString()]?["confidenceLevel"] ?? 0;
+      String? jobData =
+          await savedDocData[index.toString()]?["confidenceLevel"];
       return jobData;
     } catch (e) {
       print("No confidence level found.");
-      return 0;
+      return null;
     }
   }
 

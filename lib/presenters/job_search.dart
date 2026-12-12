@@ -41,7 +41,7 @@ class JobSearchPresenter {
         // these 3 fields are fetched from database, so long as the database has an entry for it
         bool isSaved = await SearchableJob.isJobSaved(currentRow, savedDocData);
         DateTime? interviewDate;
-        int confidenceLevel;
+        String? confidenceLevel;
         // if the job is saved, it might have database entries
         if (isSaved) {
           interviewDate = await SearchableJob.getInterviewDate(
@@ -52,14 +52,11 @@ class JobSearchPresenter {
             currentRow,
             savedDocData,
           );
-          if (confidenceLevel == 0) {
-            confidenceLevel = 3;
-          }
         }
         // otherwise default to regular values to prevent unneccesary method calls
         else {
           interviewDate = null;
-          confidenceLevel = 3;
+          confidenceLevel = null;
         }
 
         String salary = row.elementAt(5).toString();
@@ -104,7 +101,7 @@ class JobSearchPresenter {
         interviewDate;
   }
 
-  Future<void> editConfidenceLevel(int index, int confidenceLevel) async {
+  Future<void> editConfidenceLevel(int index, String confidenceLevel) async {
     await SearchableJob.editConfidenceLevel(index, confidenceLevel);
     jobs.firstWhere((test) => test.index == index).confidenceLevel =
         confidenceLevel;
