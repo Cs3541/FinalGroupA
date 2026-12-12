@@ -54,6 +54,42 @@ class SearchableJob {
         }, SetOptions(merge: true));
   }
 
+  static Future<void> editInterviewDate(
+    int index,
+    DateTime interviewDate,
+  ) async {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) {
+      return;
+    }
+
+    // the "index" becomes the ID of the newly added entry (set handles adding and replacing so it's all good)
+    _firestore
+        .collection("users")
+        .doc(userId)
+        .collection("savedJobs")
+        .doc(index.toString())
+        .set({"interviewDate": interviewDate}, SetOptions(merge: true));
+  }
+
+  static Future<void> editConfidenceLevel(
+    int index,
+    int confidenceLevel,
+  ) async {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) {
+      return;
+    }
+
+    // the "index" becomes the ID of the newly added entry (set handles adding and replacing so it's all good)
+    _firestore
+        .collection("users")
+        .doc(userId)
+        .collection("savedJobs")
+        .doc(index.toString())
+        .set({"confidenceLevel": confidenceLevel}, SetOptions(merge: true));
+  }
+
   static Future<bool> isJobSaved(
     int index,
     Map<String, Map<String, dynamic>>? savedDocData,

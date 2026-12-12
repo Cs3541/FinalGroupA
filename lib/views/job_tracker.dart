@@ -126,7 +126,7 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
                       Expanded(
                         child: IconButton(
                           onPressed: () async {
-                            await _editJob(assignment.index);
+                            await _editJob(index, assignment.index);
                             setState(() {});
                           },
                           icon: Icon(Icons.edit),
@@ -143,13 +143,18 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
     );
   }
 
-  Future<void> _editJob(int index) async {
+  Future<void> _editJob(int displayedJobIndex, int assignmentIndex) async {
     newInterviewDate = _jobSearchPresenter.jobs
-        .firstWhere((test) => test.index == index)
+        .firstWhere((test) => test.index == assignmentIndex)
         .interviewDate;
     newConfidenceLevel = _jobSearchPresenter.jobs
-        .firstWhere((test) => test.index == index)
+        .firstWhere((test) => test.index == assignmentIndex)
         .confidenceLevel;
+    String interviewDateDisplay = "No interview scheduled. ";
+    if (displayedJobs[displayedJobIndex].interviewDate != null) {
+      interviewDateDisplay =
+          "Interview on ${displayedJobs[displayedJobIndex].interviewDate!.month}/${displayedJobs[displayedJobIndex].interviewDate!.day} ";
+    }
     showDialog(
       context: context,
       builder: (context) {
@@ -157,7 +162,20 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
           builder: (context, setDialogState) {
             return AlertDialog(
               title: const Text("Edit Job"),
-              content: Text(""),
+              content: Text.rich(
+                TextSpan(
+                  children: <TextSpan>[
+                    TextSpan(
+                      text: "${displayedJobs[displayedJobIndex].companyName}\n",
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    TextSpan(
+                      text: "${displayedJobs[displayedJobIndex].jobName}\n",
+                      style: TextStyle(),
+                    ),
+                  ],
+                ),
+              ),
               actions: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.start,
@@ -166,44 +184,32 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
                     ElevatedButton.icon(
                       onPressed: _pickDate,
                       icon: Icon(Icons.calendar_month),
-                      label: const Text('Open Calendar'),
+                      label: Text(interviewDateDisplay),
                     ),
-                    /*Checkbox(
-                      value: newCareerGoalLongTerm,
-                      onChanged: (value) {
-                        setDialogState(() {
-                          newCareerGoalLongTerm =
-                              value ??
-                              _careerGoalsPresenter.careerGoals
-                                  .firstWhere((test) => test.id == id)
-                                  .isLongTerm;
-                        });
-                      },
-                    ),
-                    const Text("Long Term"),*/
                     TextButton(
                       onPressed: () => Navigator.pop(context),
                       child: const Text("Cancel"),
-                    ) /*
+                    ),
                     TextButton(
                       onPressed: () async {
-                        if (newAssignmentTitle.trim().isNotEmpty) {
-                          setState(() {
-                            _careerGoalsPresenter.renameCareerGoal(
-                              id,
-                              newAssignmentTitle.trim(),
+                        setState(() {
+                          if (newInterviewDate != null) {
+                            _jobSearchPresenter.editInterviewDate(
+                              assignmentIndex,
+                              newInterviewDate!,
                             );
-                            _careerGoalsPresenter.setLongTermCareerGoal(
-                              id,
-                              newCareerGoalLongTerm,
+                          }
+                          if (newConfidenceLevel != 0) {
+                            _jobSearchPresenter.editConfidenceLevel(
+                              assignmentIndex,
+                              newConfidenceLevel,
                             );
-                          });
-                        }
+                          }
+                        });
                         Navigator.pop(context);
                       },
                       child: const Text("Save"),
                     ),
-                    */,
                   ],
                 ),
               ],

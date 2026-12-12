@@ -97,4 +97,16 @@ class JobSearchPresenter {
     await SearchableJob.toggleSaved(index, isSaved);
     jobs.firstWhere((test) => test.index == index).isSaved = isSaved;
   }
+
+  Future<void> editInterviewDate(int index, DateTime interviewDate) async {
+    await SearchableJob.editInterviewDate(index, interviewDate);
+    jobs.firstWhere((test) => test.index == index).interviewDate =
+        interviewDate;
+  }
+
+  Future<void> editConfidenceLevel(int index, int confidenceLevel) async {
+    await SearchableJob.editConfidenceLevel(index, confidenceLevel);
+    jobs.firstWhere((test) => test.index == index).confidenceLevel =
+        confidenceLevel;
+  }
 }
