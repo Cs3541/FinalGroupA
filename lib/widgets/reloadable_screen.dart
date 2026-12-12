@@ -13,12 +13,12 @@ abstract class ReloadableScreen extends StatefulWidget {
 
 abstract class ReloadableScreenState<T extends ReloadableScreen>
     extends State<ReloadableScreen> {
-  @override
+  /*@override
   void initState() {
     super.initState();
     widget.controller.addListener(_loadData);
     _loadData();
-  }
+  }*/
 
   Future<void> _loadData();
 

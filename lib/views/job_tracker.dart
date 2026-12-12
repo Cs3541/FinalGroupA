@@ -18,6 +18,13 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
 
   final TextEditingController _searchController = TextEditingController();
 
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_loadData);
+    _loadData();
+  }
+
   Future<void> _loadData() async {
     await _jobSearchPresenter.loadJobs();
     displayedJobs = _jobSearchPresenter

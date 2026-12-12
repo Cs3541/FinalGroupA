@@ -28,8 +28,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
 
   void _onItemTapped(int index) {
-    if (_screens[index] is JobTrackerScreen) {
-      (_screens[index] as JobTrackerScreen).controller.reloadData();
+    if (_screens[index] is ReloadableScreen) {
+      (_screens[index] as ReloadableScreen).controller.reloadData();
     }
     setState(() {
       _selectedIndex = index;

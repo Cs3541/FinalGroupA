@@ -10,7 +10,7 @@ class JobSearchScreen extends ReloadableScreen {
   State<StatefulWidget> createState() => _JobSearchScreenState();
 }
 
-class _JobSearchScreenState extends State<JobSearchScreen> {
+class _JobSearchScreenState extends ReloadableScreenState<JobSearchScreen> {
   final JobSearchPresenter _jobSearchPresenter = JobSearchPresenter();
   List<SearchableJob> displayedJobs = [];
   bool _isLoading = true;
@@ -33,6 +33,7 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
   @override
   void initState() {
     super.initState();
+    widget.controller.addListener(_loadData);
     _loadData();
   }
 
