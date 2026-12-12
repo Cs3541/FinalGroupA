@@ -1,10 +1,6 @@
+import 'package:awesomejobs/models/job_search.dart';
+import 'package:awesomejobs/presenters/job_search.dart';
 import 'package:flutter/material.dart';
-
-import 'package:awesomejobs/models/career_goals.dart';
-
-import '../widgets/add_fab.dart';
-
-import 'package:awesomejobs/presenters/career_goals.dart';
 
 class JobSearchScreen extends StatefulWidget {
   const JobSearchScreen({super.key});
@@ -14,10 +10,24 @@ class JobSearchScreen extends StatefulWidget {
 }
 
 class _JobSearchScreenState extends State<JobSearchScreen> {
-  final CareerGoalsPresenter _careerGoalsPresenter = CareerGoalsPresenter();
+  final JobSearchPresenter _jobSearchPresenter = JobSearchPresenter();
+  List<SearchableJob> displayedJobs = [];
   bool _isLoading = true;
-  String _newCareerGoalTitle = "";
-  //List<String> _goalNames = [];
+  String searchFilter = "";
+
+  final TextEditingController _searchController = TextEditingController();
+
+  Future<void> _searchJobs() async {
+    searchFilter = _searchController.text;
+    displayedJobs = _jobSearchPresenter
+        .getJobs()
+        .where(
+          (a) => a.jobName.toLowerCase().contains(
+            searchFilter.trim().toLowerCase(),
+          ),
+        )
+        .toList();
+  }
 
   @override
   void initState() {
@@ -26,152 +36,11 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
   }
 
   Future<void> _loadData() async {
-    try {
-      await _careerGoalsPresenter.loadCareerGoals();
-    } catch (e) {
-      debugPrint('Failed to load career goals: $e');
-    }
+    await _jobSearchPresenter.loadJobs();
+    displayedJobs = _jobSearchPresenter.getJobs();
     setState(() {
       _isLoading = false;
     }); // Updates the dialog UI
-  }
-
-  void _showAddCareerGoalDialog() {
-    bool _newCareerGoalLongTerm = false;
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: const Text("Add Goal"),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    autofocus: true,
-                    decoration: const InputDecoration(hintText: "Enter title"),
-                    onChanged: (value) {
-                      _newCareerGoalTitle = value;
-                    },
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Checkbox(
-                        value: _newCareerGoalLongTerm,
-                        onChanged: (value) {
-                          setDialogState(() {
-                            _newCareerGoalLongTerm = value ?? false;
-                          });
-                        },
-                      ),
-                      const Text("Long Term"),
-                    ],
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text("Cancel"),
-                ),
-                TextButton(
-                  onPressed: () async {
-                    if (_newCareerGoalTitle.trim().isNotEmpty) {
-                      await _careerGoalsPresenter.addCareerGoal(
-                        _newCareerGoalTitle.trim(),
-                        "Description currently uneditable but that's okay",
-                        _newCareerGoalLongTerm,
-                      );
-                      setState(() {});
-                      Navigator.pop(context);
-                    }
-                  },
-                  child: const Text("Add"),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Future<void> _renameCareerGoal(String id) async {
-    String newAssignmentTitle = _careerGoalsPresenter.careerGoals
-        .firstWhere((test) => test.id == id)
-        .title;
-    bool newCareerGoalLongTerm = _careerGoalsPresenter.careerGoals
-        .firstWhere((test) => test.id == id)
-        .isLongTerm;
-    showDialog(
-      context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: const Text("Edit Career Goal"),
-              content: TextFormField(
-                initialValue: _careerGoalsPresenter.careerGoals
-                    .firstWhere((test) => test.id == id)
-                    .title,
-                autofocus: true,
-                decoration: const InputDecoration(hintText: "Enter title"),
-                onChanged: (value) {
-                  newAssignmentTitle = value;
-                },
-              ),
-              actions: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Checkbox(
-                      value: newCareerGoalLongTerm,
-                      onChanged: (value) {
-                        setDialogState(() {
-                          newCareerGoalLongTerm =
-                              value ??
-                              _careerGoalsPresenter.careerGoals
-                                  .firstWhere((test) => test.id == id)
-                                  .isLongTerm;
-                        });
-                      },
-                    ),
-                    const Text("Long Term"),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text("Cancel"),
-                    ),
-                    TextButton(
-                      onPressed: () async {
-                        if (newAssignmentTitle.trim().isNotEmpty) {
-                          setState(() {
-                            _careerGoalsPresenter.renameCareerGoal(
-                              id,
-                              newAssignmentTitle.trim(),
-                            );
-                            _careerGoalsPresenter.setLongTermCareerGoal(
-                              id,
-                              newCareerGoalLongTerm,
-                            );
-                          });
-                        }
-                        Navigator.pop(context);
-                      },
-                      child: const Text("Save"),
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
   }
 
   TextStyle _getStyle(bool isCompleted) {
@@ -183,113 +52,119 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final careerGoals = _careerGoalsPresenter.careerGoals;
-    // short and long term are separated by different lists to make them easier to display
-    final List<CareerGoal> displayedCareerGoalsShortTerm = careerGoals
-        .where((a) => !a.isLongTerm)
-        .toList();
-    final List<CareerGoal> displayedCareerGoalsLongTerm = careerGoals
-        .where((a) => a.isLongTerm)
-        .toList();
-
     return Scaffold(
-      appBar: AppBar(title: const Text("Career Goals"), actions: [
-        ],
+      appBar: AppBar(
+        title: const Text("Search Software Engineering Jobs"),
+        actions: [],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                setUpCareerGoalDisplay(
-                  displayedCareerGoalsShortTerm,
-                  "Short-Term Goals",
-                ),
-                setUpCareerGoalDisplay(
-                  displayedCareerGoalsLongTerm,
-                  "Long-Term Goals",
-                ),
-              ],
-            ),
+          : Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        TextField(
+                          controller: _searchController,
+                          decoration: const InputDecoration(
+                            labelText: 'Job Title',
+                            hintText: 'Example: Software Engineer',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
 
-      floatingActionButton: AddFab(onPressed: _showAddCareerGoalDialog),
+                        const SizedBox(height: 12),
+
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            _searchJobs();
+                            setState(() {});
+                          },
+                          icon: const Icon(Icons.search),
+                          label: const Text('Search'),
+                        ),
+
+                        const SizedBox(height: 24),
+                        buildChildren(),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 
-  // Displays career goals based on given goals. Used twice just above this piece of code.
-  Expanded setUpCareerGoalDisplay(
-    List<CareerGoal> displayedCareerGoals,
-    String sectionTitle,
-  ) {
+  // returns all searchable jobs that match current filter, or a different text message if filter is empty or nothing matches filter.
+  Expanded buildChildren() {
+    // empty filter
+    if (searchFilter == "") {
+      return Expanded(
+        child: Text("Type a job name, then press Search to see results."),
+      );
+      // no matching results
+    } else if (displayedJobs.isEmpty) {
+      return Expanded(
+        child: Text("No jobs match your filter. Try shortening your search."),
+      );
+    }
+    // otherwise, all the matching jobs!
     return Expanded(
-      child: Column(
-        children: [
-          Text(sectionTitle),
-          Expanded(
-            child: ListView.builder(
-              itemCount: displayedCareerGoals.length,
-              itemBuilder: (context, index) {
-                final assignment = displayedCareerGoals[index];
-                return Card(
-                  //color: Color.fromARGB(255, 230, 255, 231),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14.0),
-                    child: ListTile(
-                      // this displays title of the assignment
-                      // so this is probably where text formatting code goes???
-                      title: Text(
-                        displayedCareerGoals[index].title,
-                        style: _getStyle(
-                          displayedCareerGoals[index].isCompleted,
-                        ),
+      child: ListView.builder(
+        itemCount: displayedJobs.length,
+        itemBuilder: (context, index) {
+          final assignment = displayedJobs[index];
+          return Card(
+            //color: Color.fromARGB(255, 230, 255, 231),
+            child: Padding(
+              padding: const EdgeInsets.all(14.0),
+              child: ListTile(
+                // this displays title of the assignment
+                // so this is probably where text formatting code goes???
+                title: Text.rich(
+                  TextSpan(
+                    children: <TextSpan>[
+                      TextSpan(
+                        text: "${displayedJobs[index].companyName}\n",
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      trailing: SizedBox(
-                        width: 196,
-                        child: Row(
-                          spacing: 64,
-                          children: [
-                            Expanded(
-                              child: Checkbox(
-                                value: assignment.isCompleted,
-                                onChanged: (_) async {
-                                  await _careerGoalsPresenter.toggleCompleted(
-                                    assignment.id,
-                                  );
-                                  setState(() {});
-                                },
-                              ),
-                            ),
-                            Expanded(
-                              child: IconButton(
-                                onPressed: () async {
-                                  await _renameCareerGoal(assignment.id);
-                                  setState(() {});
-                                },
-                                icon: Icon(Icons.edit),
-                              ),
-                            ),
-                            Expanded(
-                              child: IconButton(
-                                onPressed: () async {
-                                  await _careerGoalsPresenter.removeAt(
-                                    assignment.id,
-                                  );
-                                  setState(() {});
-                                },
-                                icon: Icon(Icons.delete),
-                              ),
-                            ),
-                          ],
-                        ),
+                      TextSpan(
+                        text: displayedJobs[index].jobName,
+                        style: TextStyle(),
                       ),
-                    ),
+                    ],
                   ),
-                );
-              },
+                ),
+                trailing: SizedBox(
+                  width: 320,
+                  child: Row(
+                    spacing: 32,
+                    children: [
+                      Expanded(child: Text(displayedJobs[index].location)),
+                      Expanded(child: Text(displayedJobs[index].salary)),
+                      Expanded(
+                        child: Checkbox(
+                          value: assignment.isSaved,
+                          onChanged: (_) async {
+                            await _jobSearchPresenter.toggleSaved(
+                              assignment.index,
+                              !assignment.isSaved,
+                            );
+                            setState(() {});
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
