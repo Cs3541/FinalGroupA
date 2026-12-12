@@ -98,9 +98,14 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       TextSpan(
-                        text: displayedJobs[index].jobName,
+                        text: "${displayedJobs[index].jobName}\n",
                         style: TextStyle(),
                       ),
+                      TextSpan(
+                        text: "Interview on 12/15 ",
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      TextSpan(text: "Fully confident", style: TextStyle()),
                     ],
                   ),
                 ),
