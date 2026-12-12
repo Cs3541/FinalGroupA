@@ -2,8 +2,16 @@ import 'package:awesomejobs/models/job_search.dart';
 import 'package:awesomejobs/presenters/job_search.dart';
 import 'package:flutter/material.dart';
 
+// used to refresh this screen whenever it is selected from main navigation
+// this ensures it's up to date with any new saved jobs
+// a similar function will probably have to be added to job search
+class JobTrackerNotifier extends ChangeNotifier {
+  void reloadData() => notifyListeners();
+}
+
 class JobTrackerScreen extends StatefulWidget {
-  const JobTrackerScreen({super.key});
+  final JobTrackerNotifier controller;
+  const JobTrackerScreen({super.key, required this.controller});
 
   @override
   State<StatefulWidget> createState() => _JobTrackerScreenState();
@@ -17,27 +25,19 @@ class _JobTrackerScreenState extends State<JobTrackerScreen> {
 
   final TextEditingController _searchController = TextEditingController();
 
-  Future<void> _searchJobs() async {
-    searchFilter = _searchController.text;
-    displayedJobs = _jobSearchPresenter
-        .getJobs()
-        .where(
-          (a) => a.jobName.toLowerCase().contains(
-            searchFilter.trim().toLowerCase(),
-          ),
-        )
-        .toList();
-  }
-
   @override
   void initState() {
     super.initState();
+    widget.controller.addListener(_loadData);
     _loadData();
   }
 
   Future<void> _loadData() async {
     await _jobSearchPresenter.loadJobs();
-    displayedJobs = _jobSearchPresenter.getJobs();
+    displayedJobs = _jobSearchPresenter
+        .getJobs()
+        .where((a) => a.isSaved)
+        .toList();
     setState(() {
       _isLoading = false;
     }); // Updates the dialog UI
@@ -64,30 +64,7 @@ class _JobTrackerScreenState extends State<JobTrackerScreen> {
                 children: [
                   Expanded(
                     child: Column(
-                      children: [
-                        TextField(
-                          controller: _searchController,
-                          decoration: const InputDecoration(
-                            labelText: 'Job Title',
-                            hintText: 'Example: Software Engineer',
-                            border: OutlineInputBorder(),
-                          ),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        ElevatedButton.icon(
-                          onPressed: () {
-                            _searchJobs();
-                            setState(() {});
-                          },
-                          icon: const Icon(Icons.search),
-                          label: const Text('Search'),
-                        ),
-
-                        const SizedBox(height: 24),
-                        buildChildren(),
-                      ],
+                      children: [const SizedBox(height: 24), buildChildren()],
                     ),
                   ),
                 ],
@@ -99,15 +76,13 @@ class _JobTrackerScreenState extends State<JobTrackerScreen> {
   // returns all searchable jobs that match current filter, or a different text message if filter is empty or nothing matches filter.
   Expanded buildChildren() {
     // empty filter
-    if (searchFilter == "") {
+    if (displayedJobs.isEmpty) {
       return Expanded(
-        child: Text("Type a job name, then press Search to see results."),
+        child: Text(
+          "Add jobs in the Job Search screen, and they'll appear here.",
+        ),
       );
       // no matching results
-    } else if (displayedJobs.isEmpty) {
-      return Expanded(
-        child: Text("No jobs match your filter. Try shortening your search."),
-      );
     }
     // otherwise, all the matching jobs!
     return Expanded(
@@ -164,5 +139,12 @@ class _JobTrackerScreenState extends State<JobTrackerScreen> {
         },
       ),
     );
+  }
+
+  // might need to remove this if android emulator doesn't work
+  @override
+  void dispose() {
+    widget.controller.removeListener(_loadData);
+    super.dispose();
   }
 }
