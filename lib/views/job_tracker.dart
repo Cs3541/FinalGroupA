@@ -14,7 +14,8 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
   final JobSearchPresenter _jobSearchPresenter = JobSearchPresenter();
   List<SearchableJob> displayedJobs = [];
   bool _isLoading = true;
-  String searchFilter = "";
+  DateTime? newInterviewDate;
+  int newConfidenceLevel = 0;
 
   final TextEditingController _searchController = TextEditingController();
 
@@ -125,7 +126,7 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
                       Expanded(
                         child: IconButton(
                           onPressed: () async {
-                            await _editJob(assignment.index.toString());
+                            await _editJob(assignment.index);
                             setState(() {});
                           },
                           icon: Icon(Icons.edit),
@@ -142,11 +143,11 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
     );
   }
 
-  Future<void> _editJob(String index) async {
-    DateTime? newInterviewDate = _jobSearchPresenter.jobs
+  Future<void> _editJob(int index) async {
+    newInterviewDate = _jobSearchPresenter.jobs
         .firstWhere((test) => test.index == index)
         .interviewDate;
-    int newConfidenceLevel = _jobSearchPresenter.jobs
+    newConfidenceLevel = _jobSearchPresenter.jobs
         .firstWhere((test) => test.index == index)
         .confidenceLevel;
     showDialog(
@@ -156,24 +157,17 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
           builder: (context, setDialogState) {
             return AlertDialog(
               title: const Text("Edit Job"),
-              content: TextFormField(
-                initialValue: _jobSearchPresenter.jobs
-                    .firstWhere((test) => test.index == index)
-                    .interviewDate
-                    ?.toString(),
-                autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: "This DateTime is the wrong format",
-                ),
-                onChanged: (value) {
-                  //newInterviewDate = value;
-                },
-              ),
+              content: Text(""),
               actions: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
+                    ElevatedButton.icon(
+                      onPressed: _pickDate,
+                      icon: Icon(Icons.calendar_month),
+                      label: const Text('Open Calendar'),
+                    ),
                     /*Checkbox(
                       value: newCareerGoalLongTerm,
                       onChanged: (value) {
@@ -218,5 +212,21 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
         );
       },
     );
+  }
+
+  // used to select an interview date for a given job
+  Future<void> _pickDate() async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: newInterviewDate ?? DateTime.now(),
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2126),
+    );
+
+    if (picked != null && picked != newInterviewDate) {
+      setState(() {
+        newInterviewDate = picked;
+      });
+    }
   }
 }
