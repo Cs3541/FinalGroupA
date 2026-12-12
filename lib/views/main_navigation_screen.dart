@@ -1,5 +1,9 @@
+import 'dart:js_interop';
+
 import 'package:awesomejobs/views/career_goals.dart';
 import 'package:awesomejobs/views/job_search.dart';
+import 'package:awesomejobs/views/job_tracker.dart';
+import 'package:awesomejobs/widgets/reloadable_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:awesomejobs/views/city_comparison_screen.dart';
 
@@ -15,14 +19,18 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
 
-  final List<Widget> _screens = const [
+  final List<Widget> _screens = [
     HomeScreen(),
     CityComparisonScreen(),
-    JobSearchScreen(),
+    JobSearchScreen(controller: ReloadScreenNotifier()),
+    JobTrackerScreen(controller: ReloadScreenNotifier()),
     CareerGoalsScreen(),
   ];
 
   void _onItemTapped(int index) {
+    if (_screens[index] is ReloadableScreen) {
+      (_screens[index] as ReloadableScreen).controller.reloadData();
+    }
     setState(() {
       _selectedIndex = index;
     });
@@ -54,6 +62,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             icon: Icon(Icons.search),
             backgroundColor: bgColor,
             label: 'Job Search',
+          ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.list_alt),
+            backgroundColor: bgColor,
+            label: 'Job Tracker',
           ),
 
           BottomNavigationBarItem(

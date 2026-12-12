@@ -38,7 +38,27 @@ class JobSearchPresenter {
       try {
         // without this, the code blows up :)
         double score = double.tryParse(row.elementAt(1).toString().trim()) ?? 0;
+        // these 3 fields are fetched from database, so long as the database has an entry for it
         bool isSaved = await SearchableJob.isJobSaved(currentRow, savedDocData);
+        DateTime? interviewDate;
+        String? confidenceLevel;
+        // if the job is saved, it might have database entries
+        if (isSaved) {
+          interviewDate = await SearchableJob.getInterviewDate(
+            currentRow,
+            savedDocData,
+          );
+          confidenceLevel = await SearchableJob.getConfidenceLevel(
+            currentRow,
+            savedDocData,
+          );
+        }
+        // otherwise default to regular values to prevent unneccesary method calls
+        else {
+          interviewDate = null;
+          confidenceLevel = null;
+        }
+
         String salary = row.elementAt(5).toString();
         if (salary.contains("(")) {
           salary = salary.substring(0, salary.indexOf("("));
@@ -53,6 +73,8 @@ class JobSearchPresenter {
             salary: salary,
             isSaved: isSaved,
             index: currentRow,
+            interviewDate: interviewDate,
+            confidenceLevel: confidenceLevel,
           ),
         );
       } catch (e, stackTrace) {
@@ -71,5 +93,17 @@ class JobSearchPresenter {
   Future<void> toggleSaved(int index, bool isSaved) async {
     await SearchableJob.toggleSaved(index, isSaved);
     jobs.firstWhere((test) => test.index == index).isSaved = isSaved;
+  }
+
+  Future<void> editInterviewDate(int index, DateTime interviewDate) async {
+    await SearchableJob.editInterviewDate(index, interviewDate);
+    jobs.firstWhere((test) => test.index == index).interviewDate =
+        interviewDate;
+  }
+
+  Future<void> editConfidenceLevel(int index, String confidenceLevel) async {
+    await SearchableJob.editConfidenceLevel(index, confidenceLevel);
+    jobs.firstWhere((test) => test.index == index).confidenceLevel =
+        confidenceLevel;
   }
 }
