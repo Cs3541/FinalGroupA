@@ -15,6 +15,10 @@ class SearchableJob {
   final int index;
   // when true, ends up on a saved jobs area
   bool isSaved;
+  // interview date (doesn't have to exist)
+  DateTime? interviewDate;
+  // confidence level (1-5, defaults to 3; will have a dictionary that translates these levels to actual string descriptors)
+  int confidenceLevel;
 
   SearchableJob({
     required this.jobName,
@@ -25,6 +29,8 @@ class SearchableJob {
     required this.salary,
     required this.index,
     required this.isSaved,
+    required this.interviewDate,
+    required this.confidenceLevel,
   });
 
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -63,6 +69,43 @@ class SearchableJob {
     } catch (e) {
       print("Ew. ");
       return false;
+    }
+  }
+
+  static Future<DateTime?> getInterviewDate(
+    int index,
+    Map<String, Map<String, dynamic>>? savedDocData,
+  ) async {
+    final userId = _auth.currentUser?.uid;
+    if (savedDocData == null || userId == null) {
+      return null;
+    }
+
+    try {
+      DateTime jobData = await savedDocData[index.toString()]?["interviewDate"];
+      return jobData;
+    } catch (e) {
+      print("No interview date found.");
+      return null;
+    }
+  }
+
+  static Future<int> getConfidenceLevel(
+    int index,
+    Map<String, Map<String, dynamic>>? savedDocData,
+  ) async {
+    final userId = _auth.currentUser?.uid;
+    if (savedDocData == null || userId == null) {
+      return 0;
+    }
+
+    try {
+      int jobData =
+          await savedDocData[index.toString()]?["confidenceLevel"] ?? 0;
+      return jobData;
+    } catch (e) {
+      print("No confidence level found.");
+      return 0;
     }
   }
 

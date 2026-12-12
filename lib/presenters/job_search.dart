@@ -38,7 +38,30 @@ class JobSearchPresenter {
       try {
         // without this, the code blows up :)
         double score = double.tryParse(row.elementAt(1).toString().trim()) ?? 0;
+        // these 3 fields are fetched from database, so long as the database has an entry for it
         bool isSaved = await SearchableJob.isJobSaved(currentRow, savedDocData);
+        DateTime? interviewDate;
+        int confidenceLevel;
+        // if the job is saved, it might have database entries
+        if (isSaved) {
+          interviewDate = await SearchableJob.getInterviewDate(
+            currentRow,
+            savedDocData,
+          );
+          confidenceLevel = await SearchableJob.getConfidenceLevel(
+            currentRow,
+            savedDocData,
+          );
+          if (confidenceLevel == 0) {
+            confidenceLevel = 3;
+          }
+        }
+        // otherwise default to regular values to prevent unneccesary method calls
+        else {
+          interviewDate = null;
+          confidenceLevel = 3;
+        }
+
         String salary = row.elementAt(5).toString();
         if (salary.contains("(")) {
           salary = salary.substring(0, salary.indexOf("("));
@@ -53,6 +76,8 @@ class JobSearchPresenter {
             salary: salary,
             isSaved: isSaved,
             index: currentRow,
+            interviewDate: interviewDate,
+            confidenceLevel: confidenceLevel,
           ),
         );
       } catch (e, stackTrace) {

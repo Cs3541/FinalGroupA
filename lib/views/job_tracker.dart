@@ -83,6 +83,12 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
         itemCount: displayedJobs.length,
         itemBuilder: (context, index) {
           final assignment = displayedJobs[index];
+          // formats how interview date displays (and handles if date is null)
+          String interviewDateDisplay = "No interview scheduled. ";
+          if (displayedJobs[index].interviewDate != null) {
+            interviewDateDisplay =
+                "Interview on ${displayedJobs[index].interviewDate!.month}/${displayedJobs[index].interviewDate!.day} ";
+          }
           return Card(
             //color: Color.fromARGB(255, 230, 255, 231),
             child: Padding(
@@ -102,7 +108,7 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
                         style: TextStyle(),
                       ),
                       TextSpan(
-                        text: "Interview on 12/15 ",
+                        text: interviewDateDisplay,
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       TextSpan(text: "Fully confident", style: TextStyle()),
@@ -117,15 +123,12 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
                       Expanded(child: Text(displayedJobs[index].location)),
                       Expanded(child: Text(displayedJobs[index].salary)),
                       Expanded(
-                        child: Checkbox(
-                          value: assignment.isSaved,
-                          onChanged: (_) async {
-                            await _jobSearchPresenter.toggleSaved(
-                              assignment.index,
-                              !assignment.isSaved,
-                            );
+                        child: IconButton(
+                          onPressed: () async {
+                            await _editJob(assignment.index.toString());
                             setState(() {});
                           },
+                          icon: Icon(Icons.edit),
                         ),
                       ),
                     ],
@@ -136,6 +139,84 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
           );
         },
       ),
+    );
+  }
+
+  Future<void> _editJob(String index) async {
+    DateTime? newInterviewDate = _jobSearchPresenter.jobs
+        .firstWhere((test) => test.index == index)
+        .interviewDate;
+    int newConfidenceLevel = _jobSearchPresenter.jobs
+        .firstWhere((test) => test.index == index)
+        .confidenceLevel;
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text("Edit Job"),
+              content: TextFormField(
+                initialValue: _jobSearchPresenter.jobs
+                    .firstWhere((test) => test.index == index)
+                    .interviewDate
+                    ?.toString(),
+                autofocus: true,
+                decoration: const InputDecoration(
+                  hintText: "This DateTime is the wrong format",
+                ),
+                onChanged: (value) {
+                  //newInterviewDate = value;
+                },
+              ),
+              actions: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    /*Checkbox(
+                      value: newCareerGoalLongTerm,
+                      onChanged: (value) {
+                        setDialogState(() {
+                          newCareerGoalLongTerm =
+                              value ??
+                              _careerGoalsPresenter.careerGoals
+                                  .firstWhere((test) => test.id == id)
+                                  .isLongTerm;
+                        });
+                      },
+                    ),
+                    const Text("Long Term"),*/
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text("Cancel"),
+                    ) /*
+                    TextButton(
+                      onPressed: () async {
+                        if (newAssignmentTitle.trim().isNotEmpty) {
+                          setState(() {
+                            _careerGoalsPresenter.renameCareerGoal(
+                              id,
+                              newAssignmentTitle.trim(),
+                            );
+                            _careerGoalsPresenter.setLongTermCareerGoal(
+                              id,
+                              newCareerGoalLongTerm,
+                            );
+                          });
+                        }
+                        Navigator.pop(context);
+                      },
+                      child: const Text("Save"),
+                    ),
+                    */,
+                  ],
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 }
