@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:audioplayers/audioplayers.dart';
+import '../presenters/sound_presenter.dart';
+import '../models/sound_model.dart';
 
 class SoundsScreen extends StatefulWidget {
   const SoundsScreen({super.key});
@@ -9,42 +10,63 @@ class SoundsScreen extends StatefulWidget {
 }
 
   class _SoundsScreenState extends State<SoundsScreen> {
-    final AudioPlayer _audioPlayer = AudioPlayer();
-    String? _currentSound;
-
-
-  Future<void> _playSound(String file) async {
-    await _audioPlayer.stop();
-
-    await _audioPlayer.setReleaseMode(ReleaseMode.loop,
-      );
-
-    await _audioPlayer.play(
-      AssetSource('audio/$file'),
-    );
-
-    if (!mounted) return;
-
-    setState(() {
-      _currentSound = file;
-    });
-  }
-
-  Future<void> _pauseSound() async {
-    await _audioPlayer.pause();
-  }
-
-  Future<void> _resumeSound() async {
-    await _audioPlayer.resume();
-  }
-
+    final SoundPresenter _soundPresenter = SoundPresenter();
 
   @override
+    void initState() {
+      super.initState();
+
+      _soundPresenter.addListener(_updateScreen);
+  }
+
+  void _updateScreen() {
+    if (!mounted) return;
+
+    setState(() {});
+  }
+
+    @override
   void dispose() {
-    _audioPlayer.dispose();
+    _soundPresenter.removeListener(_updateScreen);
+    _soundPresenter.dispose();
+
     super.dispose();
   }
 
+  Widget _buildSoundCard(
+    SoundOption sound,
+    IconData icon,
+  ) {
+    final isCurrent =
+        _soundPresenter.currentSound?.fileName ==
+            sound.fileName;
+
+    return Card(
+      child: ListTile(
+        leading: Icon(icon),
+
+        title: Text(sound.title),
+
+        subtitle: isCurrent
+            ? Text(
+                _soundPresenter.isPaused
+                    ? 'Paused'
+                    : 'Playing',
+              )
+            : null,
+
+        trailing: Icon(
+          isCurrent && !_soundPresenter.isPaused
+              ? Icons.volume_up
+              : Icons.play_arrow,
+        ),
+
+        onTap: () {
+          _soundPresenter.playSound(sound);
+        },
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,20 +96,44 @@ class SoundsScreen extends StatefulWidget {
 
             const SizedBox(height: 24),
 
-            if (_currentSound != null)
+            if (_soundPresenter.currentSound != null)
               Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(
-                    'Playing: ${_currentSound!.replaceAll('.mp3', '').replaceAll('_', ' ')}',
-                    textAlign: TextAlign.center,
-                  ),
-                ),
+                child: Column(
+                    children: [
+                      const Icon(
+                        Icons.headphones,
+                        size: 36,
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      Text(
+                        _soundPresenter.isPaused
+                            ? 'Paused'
+                            : 'Now Playing',
+                        style: const TextStyle(
+                          fontWeight:
+                              FontWeight.bold,
+                        ),
+                    ),
+
+            const SizedBox(height: 4),
+
+            Text(
+              _soundPresenter
+                .currentSound!
+                .title,
+              style: const TextStyle(
+                fontSize: 18,
               ),
+            ),
+          ],
+        ),
+      ),
 
-            const SizedBox(height: 16),
+  const SizedBox(height: 20),
 
-            const Text(
+  const Text(
               'Calming Sounds',
               style: TextStyle(
                 fontSize: 20,
@@ -97,25 +143,27 @@ class SoundsScreen extends StatefulWidget {
 
             const SizedBox(height: 8),
 
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.water_drop),
-                title: const Text('Rain'),
-                trailing: const Icon(Icons.play_arrow),
-                onTap: () => _playSound('rain.mp3'),
-              ),
+            ..._soundPresenter.calmingSounds.map(
+              (sound) {
+                IconData icon =
+                    Icons.music_note;
+
+                if (sound.title == 'Rain') {
+                  icon = Icons.water_drop;
+                }
+
+                if (sound.title == 'Ocean') {
+                  icon = Icons.waves;
+                }
+
+                return _buildSoundCard(
+                  sound,
+                  icon,
+                );
+              },
             ),
 
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.waves),
-                title: const Text('Ocean'),
-                trailing: const Icon(Icons.play_arrow),
-                onTap: () => _playSound('ocean.mp3'),
-              ),
-            ),
-
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
 
             const Text(
               'Interview Motivation',
@@ -127,12 +175,10 @@ class SoundsScreen extends StatefulWidget {
 
             const SizedBox(height: 8),
 
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.record_voice_over),
-                title: const Text('Interview Pep Talk'),
-                trailing: const Icon(Icons.play_arrow),
-                onTap: () => _playSound('pep_talk.mp3'),
+            ..._soundPresenter.motivationSounds.map(
+              (sound) => _buildSoundCard(
+                sound,
+                Icons.record_voice_over,
               ),
             ),
 
@@ -142,17 +188,39 @@ class SoundsScreen extends StatefulWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 ElevatedButton.icon(
-                  onPressed: _pauseSound,
-                  icon: const Icon(Icons.pause),
-                  label: const Text('Pause'),
+                  onPressed: _soundPresenter.currentSound ==
+                              null
+                          ? null
+                          : _soundPresenter.isPaused
+                          ? _soundPresenter.resumeSound
+                          : _soundPresenter.pauseSound,
+
+                  icon: Icon(
+                    _soundPresenter.isPaused
+                        ? Icons.play_arrow
+                        : Icons.pause,
+                  ),
+
+                  label: Text(
+                    _soundPresenter.isPaused
+                        ? 'Resume'
+                        : 'Pause',
+                  ),
                 ),
 
                 const SizedBox(width: 12),
 
                 ElevatedButton.icon(
-                  onPressed: _resumeSound,
-                  icon: const Icon(Icons.play_arrow),
-                  label: const Text('Resume'),
+                  onPressed: _soundPresenter.currentSound ==
+                              null
+                          ? null
+                          : _soundPresenter.stopSound,
+
+                  icon:
+                      const Icon(Icons.stop),
+
+                  label:
+                      const Text('Stop'),
                 ),
               ],
             ),

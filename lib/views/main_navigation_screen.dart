@@ -1,4 +1,4 @@
-import 'dart:js_interop';
+//import 'dart:js_interop';
 
 import 'package:awesomejobs/views/career_goals.dart';
 import 'package:awesomejobs/views/job_search.dart';
