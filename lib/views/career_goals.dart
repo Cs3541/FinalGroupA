@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:awesomejobs/models/career_goals.dart';
 
 import '../widgets/add_fab.dart';
-
+import '/views/profile_screen.dart';
 import 'package:awesomejobs/presenters/career_goals.dart';
 
 class CareerGoalsScreen extends StatefulWidget {
@@ -198,6 +198,17 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
       backgroundColor: colorScheme.primary,
       foregroundColor: colorScheme.onPrimary,
       actions: [
+        IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ProfileScreen(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.account_circle), color: Theme.of(context).colorScheme.onPrimary,
+              )
         ],
       ),
       body: _isLoading

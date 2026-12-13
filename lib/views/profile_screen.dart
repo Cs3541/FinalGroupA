@@ -42,6 +42,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  void _showInfoDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Credits'),
+          content: const Text(
+            "AI Job Impact & Salary Dataset owned by Shreyash Gade\nSoftware Engineer Jobs & Salaries 2024 owned by Emre Öksüz\nTeam Awesome composed of:\nSofia Sinogas\nKevin Beyer\nSamuel Draeger\nAJ Majerus\nAnnie Klyn" ,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Future<void> _showEditDialog(AccountInfo? currentInfo) async{
     final nameController = TextEditingController(text: currentInfo?.name ?? '');
     DateTime birthday = currentInfo?.birthday ?? DateTime(2000);
@@ -265,14 +285,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             : 'Not set',
                       ),
                       _buildThemeCard(currentTheme),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 14),
+                      ElevatedButton(
+                        onPressed: () => _showInfoDialog(context),
+                        child: const Text('Credits'),
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(50),
+                          backgroundColor: colorScheme.primaryContainer,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
                       ElevatedButton.icon(
                         onPressed: _logout,
                         icon: const Icon(Icons.logout),
                         label: const Text('Logout'),
                         style: ElevatedButton.styleFrom(
                         minimumSize: const Size.fromHeight(50),
-                        backgroundColor: Colors.redAccent,
+                        backgroundColor: colorScheme.errorContainer,
                   ),
                 ),
               ],

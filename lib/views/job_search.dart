@@ -2,6 +2,7 @@ import 'package:awesomejobs/models/job_search.dart';
 import 'package:awesomejobs/presenters/job_search.dart';
 import 'package:awesomejobs/widgets/reloadable_screen.dart';
 import 'package:flutter/material.dart';
+import '/views/profile_screen.dart';
 
 class JobSearchScreen extends ReloadableScreen {
   JobSearchScreen({super.key, required super.controller});
@@ -61,7 +62,17 @@ class _JobSearchScreenState extends ReloadableScreenState<JobSearchScreen> {
         backgroundColor: colorScheme.primary,
       foregroundColor: colorScheme.onPrimary,
         title: const Text("Search Software Engineering Jobs"),
-        actions: [],
+        actions: [IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ProfileScreen(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.account_circle), color: Theme.of(context).colorScheme.onPrimary,
+              )],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
