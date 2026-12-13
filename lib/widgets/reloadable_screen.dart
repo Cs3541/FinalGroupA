@@ -23,9 +23,9 @@ abstract class ReloadableScreenState<T extends ReloadableScreen>
   Future<void> _loadData();
 
   // might need to remove this if android emulator doesn't work
-  @override
+  /*@override
   void dispose() {
     widget.controller.removeListener(_loadData);
     super.dispose();
-  }
+  }*/
 }
