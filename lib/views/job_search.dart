@@ -119,6 +119,9 @@ class _JobSearchScreenState extends ReloadableScreenState<JobSearchScreen> {
       );
     }
     // otherwise, all the matching jobs!
+    final double screenWidth = (MediaQuery.sizeOf(context).width * 0.9)
+        .clamp(8.0, 320.0)
+        .toDouble();
     return Expanded(
       child: ListView.builder(
         itemCount: displayedJobs.length,
@@ -146,9 +149,9 @@ class _JobSearchScreenState extends ReloadableScreenState<JobSearchScreen> {
                   ),
                 ),
                 trailing: SizedBox(
-                  width: 320,
+                  width: screenWidth,
                   child: Row(
-                    spacing: 32,
+                    spacing: screenWidth / 10,
                     children: [
                       Expanded(child: Text(displayedJobs[index].location)),
                       Expanded(child: Text(displayedJobs[index].salary)),
