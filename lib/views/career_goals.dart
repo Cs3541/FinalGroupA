@@ -240,64 +240,60 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
     return Expanded(
       child: Column(
         children: [
-          Text(sectionTitle),
+          Padding(
+            padding: EdgeInsetsGeometry.all(16),
+            child: Text(
+              sectionTitle,
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
           Expanded(
             child: ListView.builder(
               itemCount: displayedCareerGoals.length,
               itemBuilder: (context, index) {
                 final assignment = displayedCareerGoals[index];
+
                 return Card(
-                  //color: Color.fromARGB(255, 230, 255, 231),
                   child: Padding(
                     padding: const EdgeInsets.all(14.0),
-                    child: ListTile(
-                      // this displays title of the assignment
-                      // so this is probably where text formatting code goes???
-                      title: Text(
-                        displayedCareerGoals[index].title,
-                        style: _getStyle(
-                          displayedCareerGoals[index].isCompleted,
+                    child: Row(
+                      children: [
+                        // Career goal title on the left
+                        Expanded(
+                          child: Text(
+                            assignment.title,
+                            style: _getStyle(assignment.isCompleted),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                      trailing: SizedBox(
-                        width: 196,
-                        child: Row(
-                          spacing: 64,
-                          children: [
-                            Expanded(
-                              child: Checkbox(
-                                value: assignment.isCompleted,
-                                onChanged: (_) async {
-                                  await _careerGoalsPresenter.toggleCompleted(
-                                    assignment.id,
-                                  );
-                                  setState(() {});
-                                },
-                              ),
-                            ),
-                            Expanded(
-                              child: IconButton(
-                                onPressed: () async {
-                                  await _renameCareerGoal(assignment.id);
-                                  setState(() {});
-                                },
-                                icon: Icon(Icons.edit),
-                              ),
-                            ),
-                            Expanded(
-                              child: IconButton(
-                                onPressed: () async {
-                                  await _careerGoalsPresenter.removeAt(
-                                    assignment.id,
-                                  );
-                                  setState(() {});
-                                },
-                                icon: Icon(Icons.delete),
-                              ),
-                            ),
-                          ],
+
+                        // Checkbox, edit, and delete buttons on the right
+                        Checkbox(
+                          value: assignment.isCompleted,
+                          onChanged: (_) async {
+                            await _careerGoalsPresenter.toggleCompleted(
+                              assignment.id,
+                            );
+                            setState(() {});
+                          },
                         ),
-                      ),
+
+                        IconButton(
+                          onPressed: () async {
+                            await _renameCareerGoal(assignment.id);
+                            setState(() {});
+                          },
+                          icon: const Icon(Icons.edit),
+                        ),
+
+                        IconButton(
+                          onPressed: () async {
+                            await _careerGoalsPresenter.removeAt(assignment.id);
+                            setState(() {});
+                          },
+                          icon: const Icon(Icons.delete),
+                        ),
+                      ],
                     ),
                   ),
                 );

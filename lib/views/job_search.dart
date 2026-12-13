@@ -56,11 +56,11 @@ class _JobSearchScreenState extends ReloadableScreenState<JobSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-     final colorScheme = Theme.of(context).colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: colorScheme.primary,
-      foregroundColor: colorScheme.onPrimary,
+        foregroundColor: colorScheme.onPrimary,
         title: const Text("Search Software Engineering Jobs"),
         actions: [IconButton(
                 onPressed: () {
@@ -136,48 +136,57 @@ class _JobSearchScreenState extends ReloadableScreenState<JobSearchScreen> {
         itemBuilder: (context, index) {
           final assignment = displayedJobs[index];
           return Card(
-            //color: Color.fromARGB(255, 230, 255, 231),
             child: Padding(
               padding: const EdgeInsets.all(14.0),
-              child: ListTile(
-                // this displays title of the assignment
-                // so this is probably where text formatting code goes???
-                title: Text.rich(
-                  TextSpan(
-                    children: <TextSpan>[
-                      TextSpan(
-                        text: "${displayedJobs[index].companyName}\n",
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      TextSpan(
-                        text: displayedJobs[index].jobName,
-                        style: TextStyle(),
-                      ),
-                    ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Company and job information
+                  Text.rich(
+                    TextSpan(
+                      children: <TextSpan>[
+                        TextSpan(
+                          text: "${assignment.companyName}\n",
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        TextSpan(text: assignment.jobName),
+                      ],
+                    ),
                   ),
-                ),
-                trailing: SizedBox(
-                  width: 320,
-                  child: Row(
-                    spacing: 32,
+
+                  const SizedBox(height: 12),
+
+                  // Location, salary, and save checkbox
+                  Row(
                     children: [
-                      Expanded(child: Text(displayedJobs[index].location)),
-                      Expanded(child: Text(displayedJobs[index].salary)),
                       Expanded(
-                        child: Checkbox(
-                          value: assignment.isSaved,
-                          onChanged: (_) async {
-                            await _jobSearchPresenter.toggleSaved(
-                              assignment.index,
-                              !assignment.isSaved,
-                            );
-                            setState(() {});
-                          },
+                        child: Text(
+                          assignment.location,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
+                      const SizedBox(width: 12),
+
+                      Expanded(
+                        child: Text(
+                          assignment.salary,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+
+                      Checkbox(
+                        value: assignment.isSaved,
+                        onChanged: (_) async {
+                          await _jobSearchPresenter.toggleSaved(
+                            assignment.index,
+                            !assignment.isSaved,
+                          );
+                          setState(() {});
+                        },
+                      ),
                     ],
                   ),
-                ),
+                ],
               ),
             ),
           );
