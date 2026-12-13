@@ -11,6 +11,7 @@ class SoundsScreen extends StatefulWidget {
 
   class _SoundsScreenState extends State<SoundsScreen> {
     final SoundPresenter _soundPresenter = SoundPresenter();
+    SoundOption? _selectedMotivation;
 
   @override
     void initState() {
@@ -96,6 +97,8 @@ class SoundsScreen extends StatefulWidget {
 
             const SizedBox(height: 24),
 
+            // current song
+
             if (_soundPresenter.currentSound != null)
               Card(
                 child: Column(
@@ -157,11 +160,11 @@ class SoundsScreen extends StatefulWidget {
                 }
 
                 if (sound.title == 'White Noise') {
-                  icon = Icons.water_drop;
+                  icon = Icons.graphic_eq;
                 }
 
                 if (sound.title == 'Brown Noise') {
-                  icon = Icons.waves;
+                  icon = Icons.grain;
                 }
 
                 return _buildSoundCard(
@@ -183,14 +186,60 @@ class SoundsScreen extends StatefulWidget {
 
             const SizedBox(height: 8),
 
-            ..._soundPresenter.motivationSounds.map(
-              (sound) => _buildSoundCard(
-                sound,
-                Icons.record_voice_over,
+            const Text(
+              'Choose a motivational track:',
+            ),
+
+            const SizedBox(height: 12),
+
+            DropdownButtonFormField<SoundOption>(
+              value: _selectedMotivation,
+              decoration: const InputDecoration(
+                labelText: 'Motivational Audio',
+                border: OutlineInputBorder(),
+              ),
+              items: _soundPresenter.motivationSounds.map(
+                (sound) => DropdownMenuItem<SoundOption>(
+                    value: sound,
+                    child: Text(sound.title),
+                  ),
+              ).toList(),
+
+              onChanged: (sound) {
+                setState(() {
+                  _selectedMotivation = sound;
+                });
+              },
+            ),
+
+            const SizedBox(height: 12),
+
+            ElevatedButton.icon(
+              onPressed: _selectedMotivation == null
+                  ? null
+                  : () {
+                      _soundPresenter.playSound(
+                        _selectedMotivation!,
+                      );
+                    },
+              icon: const Icon(Icons.play_arrow),
+              label: const Text(
+                'Play Motivation',
               ),
             ),
 
             const SizedBox(height: 24),
+
+            // Audio controls
+            const Text(
+              'Audio Controls',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 12),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

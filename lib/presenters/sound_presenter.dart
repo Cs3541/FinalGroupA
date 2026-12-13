@@ -47,6 +47,27 @@ class SoundPresenter extends ChangeNotifier {
       category: SoundCategory.motivation,
       loop: false,
     ),
+
+    SoundOption(
+    title: 'Motivation 1',
+    fileName: 'motivational_1.mp3',
+    category: SoundCategory.motivation,
+    loop: false,
+  ),
+
+  SoundOption(
+    title: 'Motivation 2',
+    fileName: 'motivational_2.mp3',
+    category: SoundCategory.motivation,
+    loop: false,
+  ),
+
+  SoundOption(
+    title: 'Motivation 3',
+    fileName: 'motivational_3.mp3',
+    category: SoundCategory.motivation,
+    loop: false,
+  ),
   ];
 
   List<SoundOption> get calmingSounds {
