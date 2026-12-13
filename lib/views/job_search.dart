@@ -1,15 +1,16 @@
 import 'package:awesomejobs/models/job_search.dart';
 import 'package:awesomejobs/presenters/job_search.dart';
+import 'package:awesomejobs/widgets/reloadable_screen.dart';
 import 'package:flutter/material.dart';
 
-class JobSearchScreen extends StatefulWidget {
-  const JobSearchScreen({super.key});
+class JobSearchScreen extends ReloadableScreen {
+  JobSearchScreen({super.key, required super.controller});
 
   @override
   State<StatefulWidget> createState() => _JobSearchScreenState();
 }
 
-class _JobSearchScreenState extends State<JobSearchScreen> {
+class _JobSearchScreenState extends ReloadableScreenState<JobSearchScreen> {
   final JobSearchPresenter _jobSearchPresenter = JobSearchPresenter();
   List<SearchableJob> displayedJobs = [];
   bool _isLoading = true;
@@ -32,12 +33,14 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
   @override
   void initState() {
     super.initState();
+    widget.controller.addListener(_loadData);
     _loadData();
   }
 
   Future<void> _loadData() async {
     await _jobSearchPresenter.loadJobs();
     displayedJobs = _jobSearchPresenter.getJobs();
+    _searchJobs();
     setState(() {
       _isLoading = false;
     }); // Updates the dialog UI

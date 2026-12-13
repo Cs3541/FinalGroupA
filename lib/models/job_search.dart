@@ -15,6 +15,10 @@ class SearchableJob {
   final int index;
   // when true, ends up on a saved jobs area
   bool isSaved;
+  // interview date (doesn't have to exist)
+  DateTime? interviewDate;
+  // confidence level (1-5, defaults to 3; will have a dictionary that translates these levels to actual string descriptors)
+  String? confidenceLevel;
 
   SearchableJob({
     required this.jobName,
@@ -25,6 +29,8 @@ class SearchableJob {
     required this.salary,
     required this.index,
     required this.isSaved,
+    required this.interviewDate,
+    required this.confidenceLevel,
   });
 
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -48,6 +54,42 @@ class SearchableJob {
         }, SetOptions(merge: true));
   }
 
+  static Future<void> editInterviewDate(
+    int index,
+    DateTime interviewDate,
+  ) async {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) {
+      return;
+    }
+
+    // the "index" becomes the ID of the newly added entry (set handles adding and replacing so it's all good)
+    _firestore
+        .collection("users")
+        .doc(userId)
+        .collection("savedJobs")
+        .doc(index.toString())
+        .set({"interviewDate": interviewDate}, SetOptions(merge: true));
+  }
+
+  static Future<void> editConfidenceLevel(
+    int index,
+    String confidenceLevel,
+  ) async {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) {
+      return;
+    }
+
+    // the "index" becomes the ID of the newly added entry (set handles adding and replacing so it's all good)
+    _firestore
+        .collection("users")
+        .doc(userId)
+        .collection("savedJobs")
+        .doc(index.toString())
+        .set({"confidenceLevel": confidenceLevel}, SetOptions(merge: true));
+  }
+
   static Future<bool> isJobSaved(
     int index,
     Map<String, Map<String, dynamic>>? savedDocData,
@@ -63,6 +105,47 @@ class SearchableJob {
     } catch (e) {
       print("Ew. ");
       return false;
+    }
+  }
+
+  static Future<DateTime?> getInterviewDate(
+    int index,
+    Map<String, Map<String, dynamic>>? savedDocData,
+  ) async {
+    final userId = _auth.currentUser?.uid;
+    if (savedDocData == null || userId == null) {
+      return null;
+    }
+
+    try {
+      Timestamp? jobData =
+          await savedDocData[index.toString()]?["interviewDate"];
+      if (jobData != null) {
+        return jobData.toDate();
+      }
+      return null;
+    } catch (e) {
+      print("No interview date found. Also $e");
+      return null;
+    }
+  }
+
+  static Future<String?> getConfidenceLevel(
+    int index,
+    Map<String, Map<String, dynamic>>? savedDocData,
+  ) async {
+    final userId = _auth.currentUser?.uid;
+    if (savedDocData == null || userId == null) {
+      return null;
+    }
+
+    try {
+      String? jobData =
+          await savedDocData[index.toString()]?["confidenceLevel"];
+      return jobData;
+    } catch (e) {
+      print("No confidence level found.");
+      return null;
     }
   }
 
