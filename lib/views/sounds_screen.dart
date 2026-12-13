@@ -156,6 +156,14 @@ class SoundsScreen extends StatefulWidget {
                   icon = Icons.waves;
                 }
 
+                if (sound.title == 'White Noise') {
+                  icon = Icons.water_drop;
+                }
+
+                if (sound.title == 'Brown Noise') {
+                  icon = Icons.waves;
+                }
+
                 return _buildSoundCard(
                   sound,
                   icon,

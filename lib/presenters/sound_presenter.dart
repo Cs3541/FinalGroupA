@@ -28,6 +28,20 @@ class SoundPresenter extends ChangeNotifier {
     ),
 
     SoundOption(
+      title: 'White Noise',
+      fileName: 'white_noise.mp3',
+      category: SoundCategory.calming,
+      loop: true,
+    ),
+
+    SoundOption(
+      title: 'Brown Noise',
+      fileName: 'brown_noise.mp3',
+      category: SoundCategory.calming,
+      loop: true,
+    ),
+
+    SoundOption(
       title: 'Interview Pep Talk',
       fileName: 'pep_talk.mp3',
       category: SoundCategory.motivation,
