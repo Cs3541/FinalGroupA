@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import '/views/profile_screen.dart';
 import '../presenters/city_comparison_presenter.dart';
 
 class CityComparisonScreen extends StatefulWidget {
@@ -84,6 +84,17 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
         title: const Text('City Comparison'),
         foregroundColor: colorScheme.onPrimary,
         backgroundColor: colorScheme.primary,
+        actions: [IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ProfileScreen(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.account_circle), color: Theme.of(context).colorScheme.onPrimary,
+              )]
       ),
 
       body: _loading
