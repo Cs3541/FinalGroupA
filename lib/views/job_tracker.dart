@@ -127,7 +127,6 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
                   ),
                 ),
                 trailing: SizedBox(
-                  width: 320,
                   child: Row(
                     spacing: 32,
                     children: [
