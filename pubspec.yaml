@@ -44,6 +44,7 @@ dependencies:
   cloud_firestore: ^6.1.0
   csv: ^6.0.0
   audioplayers: ^6.5.1
+  youtube_player_flutter: ^11.0.0
 
 dev_dependencies:
   flutter_test:

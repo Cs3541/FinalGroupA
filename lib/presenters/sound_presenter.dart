@@ -49,8 +49,8 @@ class SoundPresenter extends ChangeNotifier {
     ),
 
     SoundOption(
-    title: 'Motivation 1',
-    fileName: 'motivational_1.mp3',
+    title: '15 Minutes of Motivation',
+    fileName: '15_minutes_of_motivation.mp3',
     category: SoundCategory.motivation,
     loop: false,
   ),
