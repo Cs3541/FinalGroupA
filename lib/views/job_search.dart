@@ -149,9 +149,9 @@ class _JobSearchScreenState extends ReloadableScreenState<JobSearchScreen> {
                   ),
                 ),
                 trailing: SizedBox(
-                  width: screenWidth,
+                  //width: screenWidth,
                   child: Row(
-                    spacing: screenWidth / 10,
+                    spacing: 32,
                     children: [
                       Expanded(child: Text(displayedJobs[index].location)),
                       Expanded(child: Text(displayedJobs[index].salary)),

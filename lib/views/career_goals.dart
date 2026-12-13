@@ -255,7 +255,7 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
                         ),
                       ),
                       trailing: SizedBox(
-                        width: 196,
+                        //width: 196,
                         child: Row(
                           spacing: 64,
                           children: [
