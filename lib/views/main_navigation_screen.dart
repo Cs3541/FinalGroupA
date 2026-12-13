@@ -38,14 +38,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const Color bgColor = Color.fromARGB(255, 140, 73, 203);
+    final Color bgColor = Theme.of(context).colorScheme.secondary;
     return Scaffold(
       body: IndexedStack(index: _selectedIndex, children: _screens),
 
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
-        items: const [
+        items: [
           BottomNavigationBarItem(
             icon: Icon(Icons.home),
             backgroundColor: bgColor,

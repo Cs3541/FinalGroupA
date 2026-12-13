@@ -84,13 +84,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       backgroundColor: Colors.white,
 
       appBar: AppBar(
         title: const Text('Login'),
-        backgroundColor: const Color.fromARGB(255, 131, 119, 240),
-        foregroundColor: Colors.black,
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
       ),
 
       body: SafeArea(
@@ -113,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 TextField(
                   controller: _emailController,
-                  style: const TextStyle(color:  Color.fromARGB(255, 131, 119, 240)),
+                  style: TextStyle(color: colorScheme.onPrimaryContainer),
                   decoration: const InputDecoration(
                     labelText: 'Email',
                     border: OutlineInputBorder(),
@@ -131,7 +132,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 TextField(
                   controller: _passwordController,
-                  style: const TextStyle(color: Color.fromARGB(255, 131, 119, 240)),
+                  style: TextStyle(color: colorScheme.onPrimaryContainer),
                   obscureText: true,
                   decoration: const InputDecoration(
                     labelText: 'Password',

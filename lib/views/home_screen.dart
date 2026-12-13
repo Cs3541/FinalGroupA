@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../presenters/auth_presenter.dart';
+import '/views/profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -11,9 +12,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final AuthPresenter _authPresenter = AuthPresenter();
 
-  Future<void> _logout() async {
-    await _authPresenter.logout();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,14 +19,17 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Jobs Market & Salaries'),
         actions: [
-          ElevatedButton.icon(
-            onPressed: _logout,
-            icon: const Icon(Icons.logout),
-            label: const Text('Logout'),
-            style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.redAccent,
-            ),
-          ),
+          IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ProfileScreen(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.account_circle), color: Colors.white,
+              )
         ],
       ),
 

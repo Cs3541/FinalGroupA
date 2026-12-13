@@ -55,8 +55,11 @@ class _JobSearchScreenState extends ReloadableScreenState<JobSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+     final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: colorScheme.primary,
+      foregroundColor: colorScheme.onPrimary,
         title: const Text("Search Software Engineering Jobs"),
         actions: [],
       ),
