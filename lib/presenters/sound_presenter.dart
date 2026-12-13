@@ -70,20 +70,63 @@ class SoundPresenter extends ChangeNotifier {
   ),
   ];
 
-  final List<VideoOption> pepTalkVideos = const [
-    VideoOption(
-      title: 'Confidence Boost',
-      videoId: 'VIDEO_ID_1',
+  final List<MotivationOption> motivationOptions = const [
+    MotivationOption(
+      title: '15 Minute Confidence Boost',
+      source: '15_minutes_of_motivation.mp3',
+      type: MotivationType.audio,
     ),
-    VideoOption(
+
+    MotivationOption(
       title: 'Interview Motivation',
-      videoId: 'VIDEO_ID_2',
+      source: 'YOUTUBE_VIDEO_ID_1',
+      type: MotivationType.youtube,
     ),
-    VideoOption(
-      title: 'Calm Your Nerves',
-      videoId: 'VIDEO_ID_3',
+
+    MotivationOption(
+      title: 'Calm Your Interview Nerves',
+      source: 'YOUTUBE_VIDEO_ID_2',
+      type: MotivationType.youtube,
+    ),
+
+    MotivationOption(
+      title: 'Interview Confidence Pep Talk',
+      source: 'YOUTUBE_VIDEO_ID_3',
+      type: MotivationType.youtube,
     ),
   ];
+
+  Future<void> playMotivationAudio(
+    MotivationOption option,
+  ) async {
+    if (option.type != MotivationType.audio) {
+      return;
+    }
+
+    await _audioPlayer.stop();
+
+    await _audioPlayer.setReleaseMode(
+      ReleaseMode.release,
+    );
+
+    await _audioPlayer.play(
+      AssetSource(
+        'audio/${option.source}',
+      ),
+    );
+
+    _currentSound = SoundOption(
+      title: option.title,
+      fileName: option.source,
+      category: SoundCategory.motivation,
+      loop: false,
+    );
+
+    _isPaused = false;
+
+    notifyListeners();
+  }
+
 
   List<SoundOption> get calmingSounds {
     return sounds

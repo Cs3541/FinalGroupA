@@ -17,12 +17,22 @@ class SoundOption {
   final bool loop;
 }
 
-class VideoOption {
-  const VideoOption({
+enum MotivationType {
+  audio,
+  youtube,
+}
+
+class MotivationOption {
+  const MotivationOption({
     required this.title,
-    required this.videoId,
+    required this.source,
+    required this.type,
   });
 
   final String title;
-  final String videoId;
+
+  // MP3 filename OR YouTube video ID
+  final String source;
+
+  final MotivationType type;
 }

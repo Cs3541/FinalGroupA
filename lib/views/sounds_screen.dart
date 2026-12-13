@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../presenters/sound_presenter.dart';
 import '../models/sound_model.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 class SoundsScreen extends StatefulWidget {
   const SoundsScreen({super.key});
@@ -11,11 +12,9 @@ class SoundsScreen extends StatefulWidget {
 
   class _SoundsScreenState extends State<SoundsScreen> {
     final SoundPresenter _soundPresenter = SoundPresenter();
-    SoundOption? _selectedMotivation;
+    MotivationOption? _selectedMotivation;
 
     late final YoutubePlayerController _youtubeController;
-
-    VideoOption? _selectedVideo;
 
   @override
     void initState() {
@@ -204,16 +203,31 @@ class SoundsScreen extends StatefulWidget {
 
             const SizedBox(height: 12),
 
-            DropdownButtonFormField<SoundOption>(
+            DropdownButtonFormField<MotivationOption>(
               value: _selectedMotivation,
               decoration: const InputDecoration(
-                labelText: 'Motivational Audio',
+                labelText: 'Choose Pep Talk',
                 border: OutlineInputBorder(),
               ),
-              items: _soundPresenter.motivationSounds.map(
-                (sound) => DropdownMenuItem<SoundOption>(
-                    value: sound,
-                    child: Text(sound.title),
+              items: _soundPresenter.motivationOptions.map(
+                (option) => DropdownMenuItem<MotivationOption>(
+                    value: option,
+                    child: Row(
+                      children: [
+                        Icon(
+                          option.type == MotivationType.audio
+                              ? Icons.headphones
+                              : Icons.smart_display,
+                          size: 20,
+                        ),
+
+                        const SizedBox(width: 8),
+
+                        Flexible(
+                          child: Text(option.title),
+                        ),
+                      ],
+                    ),
                   ),
               ).toList(),
 
@@ -224,13 +238,22 @@ class SoundsScreen extends StatefulWidget {
               },
             ),
 
+            const SizedBox(height: 16),
+
+              if (_selectedMotivation?.type ==
+                  MotivationType.youtube)
+                YoutubePlayer(
+                  controller: _youtubeController,
+                ),
+
+
             const SizedBox(height: 12),
 
             ElevatedButton.icon(
               onPressed: _selectedMotivation == null
                   ? null
                   : () {
-                      _soundPresenter.playSound(
+                      _soundPresenter.playMotivationAudio(
                         _selectedMotivation!,
                       );
                     },
