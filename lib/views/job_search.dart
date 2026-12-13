@@ -55,11 +55,11 @@ class _JobSearchScreenState extends ReloadableScreenState<JobSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-     final colorScheme = Theme.of(context).colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: colorScheme.primary,
-      foregroundColor: colorScheme.onPrimary,
+        foregroundColor: colorScheme.onPrimary,
         title: const Text("Search Software Engineering Jobs"),
         actions: [],
       ),
@@ -126,7 +126,7 @@ class _JobSearchScreenState extends ReloadableScreenState<JobSearchScreen> {
           final assignment = displayedJobs[index];
           return Card(
             //color: Color.fromARGB(255, 230, 255, 231),
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(14.0),
               child: ListTile(
                 // this displays title of the assignment

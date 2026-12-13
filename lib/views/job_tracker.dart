@@ -97,7 +97,7 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
           }
           return Card(
             //color: Color.fromARGB(255, 230, 255, 231),
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(14.0),
               child: ListTile(
                 // this displays title of the assignment
