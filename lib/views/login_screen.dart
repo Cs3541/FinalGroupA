@@ -114,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 TextField(
                   controller: _emailController,
-                  style: const TextStyle(color:  Color.fromARGB(255, 131, 119, 240)),
+                  style: TextStyle(color: colorScheme.onPrimaryContainer),
                   decoration: const InputDecoration(
                     labelText: 'Email',
                     border: OutlineInputBorder(),
@@ -132,7 +132,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 TextField(
                   controller: _passwordController,
-                  style: const TextStyle(color: Color.fromARGB(255, 131, 119, 240)),
+                  style: TextStyle(color: colorScheme.onPrimaryContainer),
                   obscureText: true,
                   decoration: const InputDecoration(
                     labelText: 'Password',

@@ -43,6 +43,7 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
       context: context,
       builder: (context) {
         return StatefulBuilder(
+          
           builder: (context, setDialogState) {
             return AlertDialog(
               title: const Text("Add Goal"),
@@ -183,6 +184,7 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final careerGoals = _careerGoalsPresenter.careerGoals;
     // short and long term are separated by different lists to make them easier to display
     final List<CareerGoal> displayedCareerGoalsShortTerm = careerGoals
@@ -193,7 +195,10 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
         .toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Career Goals"), actions: [
+      appBar: AppBar(title: const Text("Career Goals"),
+      backgroundColor: colorScheme.primary,
+      foregroundColor: colorScheme.onPrimary,
+      actions: [
         ],
       ),
       body: _isLoading

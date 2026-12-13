@@ -72,9 +72,12 @@ class _CityComparisonScreenState extends State<CityComparisonScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: const Text('City Comparison'),
+        foregroundColor: colorScheme.onPrimary,
+        backgroundColor: colorScheme.primary,
       ),
 
       body: _loading
