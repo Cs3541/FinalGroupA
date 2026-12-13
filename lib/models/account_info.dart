@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 enum ThemeOption {
   blue('Blue', Colors.blue),
   red('Red', Colors.red),
-  dark('Dark', Colors.grey),
-  light('Light', Colors.white70);
+  purple('Purple', Colors.purple),
+  dark('Dark', Colors.grey);
 
   final String label;
   final Color seedColor;

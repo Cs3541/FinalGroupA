@@ -125,9 +125,12 @@ Future<AccountInfo?> _showAccountInfoDialog() {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Sign Up'),
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
         automaticallyImplyLeading: false,
       ),
       body: Padding(
