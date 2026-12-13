@@ -45,8 +45,14 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text("Job Tracker"), actions: []),
+      appBar: AppBar(
+        title: const Text("Job Tracker"),
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        actions: [],
+      ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : Padding(
