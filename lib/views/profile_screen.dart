@@ -29,10 +29,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
     navigator.popUntil((route) => route.isFirst);
   }
 
+  Future<void> _updateTheme(ThemeOption option) async {
+    final error = await _presenter.updateTheme(option);
+    if (!mounted) return;
+
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error), backgroundColor: Colors.red),
+      );
+    } else {
+      _refreshProfile();
+    }
+  }
+
   Future<void> _showEditDialog(AccountInfo? currentInfo) async{
     final nameController = TextEditingController(text: currentInfo?.name ?? '');
     DateTime birthday = currentInfo?.birthday ?? DateTime(2000);
-        final updatedInfo = await showDialog<AccountInfo>(
+    final updatedInfo = await showDialog<AccountInfo>(
       context: context,
       builder: (dialogContext) {
         return StatefulBuilder(
@@ -136,18 +149,65 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  Widget _buildThemeCard(ThemeOption currentTheme) {
+    return Card(
+      elevation: 4,
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(Icons.palette_outlined),
+                SizedBox(width: 12),
+                Text(
+                  'App Theme',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: ThemeOption.values.map((option) {
+                final isSelected = option == currentTheme;
+                return ChoiceChip(
+                  label: Text(option.label),  
+                  selected: isSelected,
+                  avatar: CircleAvatar(
+                    backgroundColor: option.seedColor,
+                    radius: 10,
+                  ),
+                  onSelected: (_) => _updateTheme(option),
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
    Widget build(BuildContext context) {
     final email = _presenter.getCurrentUserEmail() ?? 'Unknown User';
-
+    final colorScheme = Theme.of(context).colorScheme;
     return FutureBuilder<AccountInfo?>(
       future: _accountInfoFuture,
       builder: (context, snapshot) {
         final info = snapshot.data;
+        final currentTheme = info?.theme ?? ThemeOption.dark;
 
         return Scaffold(
           appBar: AppBar(
-            backgroundColor: Colors.blue,
+            backgroundColor: colorScheme.primary,
+            foregroundColor: colorScheme.onPrimary,
             automaticallyImplyLeading: true,
             title: const Row(
               children: [
@@ -156,7 +216,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Text(
                     'Profile',
                     style: TextStyle(
-                      color: Colors.white,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -166,7 +225,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             actions: [
               if (snapshot.connectionState != ConnectionState.waiting)
                 IconButton(
-                  icon: const Icon(Icons.edit, color: Colors.white),
+                  icon: const Icon(Icons.edit),
                   tooltip: 'Edit Profile',
                   onPressed: () => _showEditDialog(info),
                 ),
@@ -179,11 +238,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const CircleAvatar(
+                      CircleAvatar(
                         radius: 50,
-                        backgroundColor: Colors.blue,
+                        backgroundColor: colorScheme.primaryContainer,
                         child:
-                            Icon(Icons.person, size: 50, color: Colors.white),
+                            Icon(Icons.person, size: 50, color: colorScheme.onPrimaryContainer),
                       ),
                       const SizedBox(height: 24),
                       _buildInfoCard(
@@ -205,6 +264,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ? '${info.birthday.month}/${info.birthday.day}/${info.birthday.year}'
                             : 'Not set',
                       ),
+                      _buildThemeCard(currentTheme),
                       const SizedBox(height: 28),
                       ElevatedButton.icon(
                         onPressed: _logout,

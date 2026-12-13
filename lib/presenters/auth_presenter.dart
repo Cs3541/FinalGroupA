@@ -1,5 +1,5 @@
 import 'package:awesomejobs/models/account_info.dart';
-
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/auth_model.dart';
 
 
@@ -20,7 +20,7 @@ class AuthPresenter {
 
   Future<void> logout() => _model.signOut();
 
-  Stream authStateChanges() => _model.authStateChanges();
+  Stream<User?> authStateChanges() => _model.authStateChanges();
 
   String? getCurrentUserEmail() => _model.currentUser?.email;
 
@@ -31,4 +31,7 @@ class AuthPresenter {
   Future<AccountInfo?> getAccountInfo() => _model.getAccountInfo();
 
   Future<String?> updateAccountInfo(AccountInfo info) => _model.updateAccountInfo(info);
+
+  Stream<ThemeOption> watchTheme() => _model.watchTheme();
+  Future<String?> updateTheme(ThemeOption option) => _model.updateTheme(option);
 }

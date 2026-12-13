@@ -96,6 +96,33 @@ Future<String?> updateAccountInfo(AccountInfo info) async {
     return '$e';
   }
 }
+
+  Stream<ThemeOption> watchTheme(){
+    final uid = _auth.currentUser?.uid;
+      if (uid == null) {
+        return Stream.value(ThemeOption.dark);
+      }
+
+      return _firestore.collection('users').doc(uid).snapshots().map((doc) {
+        final themeName = doc.data()?['theme'] as String?;
+        return ThemeOption.fromName(themeName);
+      });
+  }
+
+   Future<String?> updateTheme(ThemeOption option) async {
+    try {
+      final uid = _auth.currentUser?.uid;
+      if (uid == null) return 'No user logged in.';
+
+      await _firestore.collection('users').doc(uid).set(
+        {'theme': option.name},
+        SetOptions(merge: true),
+      );
+      return null;
+    } catch (e) {
+      return e.toString();
+    }
+  }
 }
 
 
