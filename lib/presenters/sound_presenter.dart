@@ -70,6 +70,21 @@ class SoundPresenter extends ChangeNotifier {
   ),
   ];
 
+  final List<VideoOption> pepTalkVideos = const [
+    VideoOption(
+      title: 'Confidence Boost',
+      videoId: 'VIDEO_ID_1',
+    ),
+    VideoOption(
+      title: 'Interview Motivation',
+      videoId: 'VIDEO_ID_2',
+    ),
+    VideoOption(
+      title: 'Calm Your Nerves',
+      videoId: 'VIDEO_ID_3',
+    ),
+  ];
+
   List<SoundOption> get calmingSounds {
     return sounds
         .where(

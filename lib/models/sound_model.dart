@@ -16,3 +16,13 @@ class SoundOption {
   final SoundCategory category;
   final bool loop;
 }
+
+class VideoOption {
+  const VideoOption({
+    required this.title,
+    required this.videoId,
+  });
+
+  final String title;
+  final String videoId;
+}

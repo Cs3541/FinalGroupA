@@ -13,11 +13,22 @@ class SoundsScreen extends StatefulWidget {
     final SoundPresenter _soundPresenter = SoundPresenter();
     SoundOption? _selectedMotivation;
 
+    late final YoutubePlayerController _youtubeController;
+
+    VideoOption? _selectedVideo;
+
   @override
     void initState() {
       super.initState();
 
       _soundPresenter.addListener(_updateScreen);
+
+      _youtubeController = YoutubePlayerController(
+      params: const YoutubePlayerParams(
+        showControls: true,
+        showFullscreenButton: true,
+      ),
+    );
   }
 
   void _updateScreen() {
@@ -30,6 +41,7 @@ class SoundsScreen extends StatefulWidget {
   void dispose() {
     _soundPresenter.removeListener(_updateScreen);
     _soundPresenter.dispose();
+    _youtubeController.close();
 
     super.dispose();
   }
