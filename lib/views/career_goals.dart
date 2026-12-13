@@ -194,11 +194,11 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
         .toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Career Goals"), 
-      backgroundColor: colorScheme.primary,
-      foregroundColor: colorScheme.onPrimary,
-      actions: [
-        ],
+      appBar: AppBar(
+        title: const Text("Career Goals"),
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        actions: [],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -229,7 +229,13 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
     return Expanded(
       child: Column(
         children: [
-          Text(sectionTitle),
+          Padding(
+            padding: EdgeInsetsGeometry.all(16),
+            child: Text(
+              sectionTitle,
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
           Expanded(
             child: ListView.builder(
               itemCount: displayedCareerGoals.length,
