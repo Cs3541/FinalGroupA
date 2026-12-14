@@ -336,9 +336,18 @@ class _InterviewDialogState extends State<_InterviewDialog> {
         _time.hour,
         _time.minute,
       );
+      if (widget.interview?.jobId != null &&
+          !startsAt.isAfter(DateTime.now())) {
+        setState(() {
+          _saving = false;
+          _error = 'Choose a future interview time.';
+        });
+        return;
+      }
       await widget.presenter.save(
         Interview(
           id: widget.interview?.id ?? '',
+          jobId: widget.interview?.jobId,
           company: _company.text.trim(),
           role: _role.text.trim(),
           startsAt: startsAt,

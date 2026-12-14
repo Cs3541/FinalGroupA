@@ -1,103 +1,173 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:csv/csv.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import '../models/job_search.dart';
 
-import 'package:csv/csv.dart';
-import 'package:flutter/services.dart' show rootBundle;
-
-class JobSearchPresenter {
-  // should contain all jobs loaded from the dataset
+class JobSearchPresenter extends ChangeNotifier {
+  JobSearchPresenter({SavedJobRepository? repository, AssetBundle? bundle})
+    : _repository = repository ?? SavedJobRepository(),
+      _bundle = bundle ?? rootBundle;
+  final SavedJobRepository _repository;
+  final AssetBundle _bundle;
+  StreamSubscription<Map<String, Map<String, dynamic>>>? _subscription;
   List<SearchableJob> jobs = [];
-  // grabs ALL doc data from savedJobs and puts it here, then runs local checks
-  // because ~900 database calls does NOT play nice
-  Map<String, Map<String, dynamic>>? savedDocData;
+  bool loading = true;
+  String? error;
+  bool _disposed = false;
+  int _generation = 0;
 
-  // grabs all the jobs from the csv and converts them into SearchableJobs
-  // hopefully ~900 instances isn't that bad on memory
-  Future<void> loadJobs() async {
-    final String rawCsv = await rootBundle.loadString(
-      'assets/Software Engineer Salaries.csv',
-    );
+  static List<SearchableJob> parseJobs(String csv, JobDataset dataset) {
+    final rows = const CsvToListConverter(shouldParseNumbers: false)
+        .convert(csv.replaceAll('\r\n', '\n'), eol: '\n');
+    if (rows.isEmpty) return [];
+    final headers = rows.first.map((v) => v.toString().trim()).toList();
+    String cell(List<dynamic> row, String name) {
+      final index = headers.indexOf(name);
+      return index < 0 || index >= row.length
+          ? ''
+          : row[index].toString().trim();
+    }
 
-    // each row will become its first class (except the first one waffle that one)
-    List<List<dynamic>> rows = const CsvToListConverter().convert(
-      rawCsv,
-      eol: "\n",
-    );
-
-    // DELETE THIS WHEN ANNIE CLEANS THE DATA
-    rows.removeAt(0);
-    // cleanup for the iterator
-    int currentRow = 0;
-    jobs.clear();
-
-    // fetches EVERYTHING from the database doc
-    savedDocData = await SearchableJob.getSavedJobData();
-
-    for (List<dynamic> row in rows) {
-      try {
-        // without this, the code blows up :)
-        double score = double.tryParse(row.elementAt(1).toString().trim()) ?? 0;
-        // these 3 fields are fetched from database, so long as the database has an entry for it
-        bool isSaved = await SearchableJob.isJobSaved(currentRow, savedDocData);
-        DateTime? interviewDate;
-        String? confidenceLevel;
-        // if the job is saved, it might have database entries
-        if (isSaved) {
-          interviewDate = await SearchableJob.getInterviewDate(
-            currentRow,
-            savedDocData,
-          );
-          confidenceLevel = await SearchableJob.getConfidenceLevel(
-            currentRow,
-            savedDocData,
-          );
-        }
-        // otherwise default to regular values to prevent unneccesary method calls
-        else {
-          interviewDate = null;
-          confidenceLevel = null;
-        }
-
-        jobs.add(
+    final result = <SearchableJob>[];
+    for (var i = 1; i < rows.length; i++) {
+      final row = rows[i];
+      if (dataset == JobDataset.software) {
+        final values = [
+          'Company',
+          'Job Title',
+          'Location',
+          'Salary',
+        ].map((h) => cell(row, h)).toList();
+        if (values.any((v) => v.isEmpty)) continue;
+        result.add(
           SearchableJob(
-            companyName: row.elementAt(0),
-            jobName: row.elementAt(1),
-            location: row.elementAt(2),
-            salary: row.elementAt(3),
-            isSaved: isSaved,
-            index: currentRow,
-            interviewDate: interviewDate,
-            confidenceLevel: confidenceLevel,
+            companyName: values[0],
+            jobName: values[1],
+            location: values[2],
+            salary: values[3],
+            index: i - 1,
           ),
         );
-      } catch (e, stackTrace) {
-        print("Error processing row $currentRow: $e");
-        print(stackTrace);
-      } finally {
-        currentRow += 1;
+      } else {
+        final title = cell(row, 'job_title');
+        final country = cell(row, 'country');
+        final experience = cell(row, 'experience_level');
+        final education = cell(row, 'education_level');
+        final year = cell(row, 'year');
+        final salary = double.tryParse(cell(row, 'salary'));
+        if ([
+              title,
+              country,
+              experience,
+              education,
+              year,
+            ].any((v) => v.isEmpty) ||
+            salary == null ||
+            !salary.isFinite ||
+            salary < 0) {
+          continue;
+        }
+        result.add(
+          SearchableJob(
+            jobName: title,
+            companyName: '',
+            location: country,
+            salary: '\$${salary.toStringAsFixed(2)}',
+            index: i - 1,
+            dataset: dataset,
+            experience: experience,
+            education: education,
+            year: year,
+            primarySkill: cell(row, 'primary_skill'),
+            aiRisk: cell(row, 'ai_risk_category'),
+          ),
+        );
       }
+    }
+    return result;
+  }
+
+  Future<void> loadJobs() async {
+    // A healthy live subscription already keeps tab revisits up to date.
+    if (_subscription != null && error == null) return;
+    final generation = ++_generation;
+    loading = true;
+    error = null;
+    notifyListeners();
+    await _subscription?.cancel();
+    try {
+      if (jobs.isEmpty) {
+        final csvs = await Future.wait([
+          _bundle.loadString('assets/Software Engineer Salaries.csv'),
+          _bundle.loadString('assets/Future of Jobs AI Dataset.csv'),
+        ]);
+        if (_disposed || generation != _generation) return;
+        jobs = [
+          ...parseJobs(csvs[0], JobDataset.software),
+          ...parseJobs(csvs[1], JobDataset.ai),
+        ];
+      }
+      if (_disposed || generation != _generation) return;
+      _subscription = _repository.watch().listen((saved) {
+        if (_disposed || generation != _generation) return;
+        for (final job in jobs) {
+          final data = saved[job.id];
+          job.isSaved = data?['isSaved'] == true;
+          job.interviewDate = (data?['interviewDate'] as Timestamp?)?.toDate();
+          job.interviewCompany = data?['interviewCompany'] as String?;
+          job.confidenceLevel = data?['confidenceLevel'] as String?;
+        }
+        loading = false;
+        error = null;
+        notifyListeners();
+      }, onError: (Object failure) => _failed(generation));
+    } catch (_) {
+      _failed(generation);
     }
   }
 
-  List<SearchableJob> getJobs() {
-    return jobs;
+  void _failed(int generation) {
+    if (_disposed || generation != _generation) return;
+    loading = false;
+    error = 'Could not load jobs and saved status. Please try again.';
+    notifyListeners();
   }
 
-  Future<void> toggleSaved(int index, bool isSaved) async {
-    await SearchableJob.toggleSaved(index, isSaved);
-    jobs.firstWhere((test) => test.index == index).isSaved = isSaved;
-  }
+  List<SearchableJob> search(
+    JobDataset dataset,
+    String query, {
+    JobFilters? filters,
+  }) => jobs
+      .where(
+        (job) =>
+            job.dataset == dataset &&
+            (filters == null || filters.matches(job)) &&
+            job.jobName.toLowerCase().contains(query.trim().toLowerCase()),
+      )
+      .toList();
 
-  Future<void> editInterviewDate(int index, DateTime interviewDate) async {
-    await SearchableJob.editInterviewDate(index, interviewDate);
-    jobs.firstWhere((test) => test.index == index).interviewDate =
-        interviewDate;
-  }
+  Future<void> save(
+    SearchableJob job, {
+    DateTime? appointment,
+    String? company,
+    String? confidence,
+  }) => _repository.save(
+    job,
+    appointment: appointment,
+    company: company,
+    confidence: confidence,
+  );
+  Future<void> remove(SearchableJob job) => _repository.remove(job);
 
-  Future<void> editConfidenceLevel(int index, String confidenceLevel) async {
-    await SearchableJob.editConfidenceLevel(index, confidenceLevel);
-    jobs.firstWhere((test) => test.index == index).confidenceLevel =
-        confidenceLevel;
+  @override
+  void dispose() {
+    _disposed = true;
+    _generation++;
+    _subscription?.cancel();
+    super.dispose();
   }
 }

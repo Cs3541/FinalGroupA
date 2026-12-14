@@ -1,197 +1,294 @@
-import 'package:awesomejobs/models/job_search.dart';
-import 'package:awesomejobs/presenters/job_search.dart';
-import 'package:awesomejobs/widgets/reloadable_screen.dart';
 import 'package:flutter/material.dart';
-import '/views/profile_screen.dart';
+
+import '../models/job_search.dart';
+import '../presenters/job_search.dart';
+import '../widgets/reloadable_screen.dart';
+import '../widgets/job_card.dart';
+import 'job_appointment_dialog.dart';
+import 'profile_screen.dart';
+import 'job_filters_sheet.dart';
 
 class JobSearchScreen extends ReloadableScreen {
-  JobSearchScreen({super.key, required super.controller});
-
+  JobSearchScreen({super.key, required super.controller, this.presenter});
+  final JobSearchPresenter? presenter;
   @override
-  State<StatefulWidget> createState() => _JobSearchScreenState();
+  State<JobSearchScreen> createState() => _JobSearchScreenState();
 }
 
-class _JobSearchScreenState extends ReloadableScreenState<JobSearchScreen> {
-  final JobSearchPresenter _jobSearchPresenter = JobSearchPresenter();
-  List<SearchableJob> displayedJobs = [];
-  bool _isLoading = true;
-  String searchFilter = "";
-
-  final TextEditingController _searchController = TextEditingController();
-
-  Future<void> _searchJobs() async {
-    searchFilter = _searchController.text;
-    displayedJobs = _jobSearchPresenter
-        .getJobs()
-        .where(
-          (a) => a.jobName.toLowerCase().contains(
-            searchFilter.trim().toLowerCase(),
-          ),
-        )
-        .toList();
-  }
+class _JobSearchScreenState extends State<JobSearchScreen> {
+  late final JobSearchPresenter _presenter;
+  final _search = TextEditingController();
+  final _drafts = {for (final dataset in JobDataset.values) dataset: ''};
+  final _queries = {for (final dataset in JobDataset.values) dataset: ''};
+  final _filters = {
+    for (final dataset in JobDataset.values) dataset: JobFilters(),
+  };
+  JobDataset _dataset = JobDataset.software;
+  final Set<String> _busy = {};
 
   @override
   void initState() {
     super.initState();
-    widget.controller.addListener(_loadData);
-    _loadData();
+    _presenter = widget.presenter ?? JobSearchPresenter();
+    widget.controller.addListener(_reload);
+    _reload();
   }
 
-  Future<void> _loadData() async {
-    await _jobSearchPresenter.loadJobs();
-    displayedJobs = _jobSearchPresenter.getJobs();
-    _searchJobs();
-    setState(() {
-      _isLoading = false;
-    }); // Updates the dialog UI
+  void _reload() {
+    _presenter.loadJobs();
   }
 
-  TextStyle _getStyle(bool isCompleted) {
-    if (isCompleted) {
-      return TextStyle(decoration: TextDecoration.lineThrough);
+  @override
+  void dispose() {
+    widget.controller.removeListener(_reload);
+    _search.dispose();
+    if (widget.presenter == null) _presenter.dispose();
+    super.dispose();
+  }
+
+  void _runSearch() => setState(() => _queries[_dataset] = _search.text.trim());
+
+  Future<void> _showFilters() async {
+    final dataset = _dataset;
+    final filters = await showJobFilters(
+      context,
+      dataset: dataset,
+      jobs: _presenter.jobs,
+      filters: _filters[dataset]!,
+    );
+    if (filters != null && mounted) {
+      setState(() {
+        _filters[dataset] = filters;
+        _queries[dataset] = _search.text.trim();
+      });
     }
-    return TextStyle();
+  }
+
+  Future<void> _remove(SearchableJob job) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove saved job?'),
+        content: const Text('This also removes its linked calendar interview.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _busy.add(job.id));
+    try {
+      await _presenter.remove(job);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not remove job. Please try again.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy.remove(job.id));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: colorScheme.primary,
-        foregroundColor: colorScheme.onPrimary,
-        title: const Text("Search Software Engineering Jobs"),
-        actions: [IconButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ProfileScreen(),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.account_circle), color: Theme.of(context).colorScheme.onPrimary,
-              )],
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Expanded(
-                    child: Column(
-                      children: [
-                        TextField(
-                          controller: _searchController,
-                          decoration: const InputDecoration(
-                            labelText: 'Job Title',
-                            hintText: 'Example: Software Engineer',
-                            border: OutlineInputBorder(),
+    final colors = Theme.of(context).colorScheme;
+    return AnimatedBuilder(
+      animation: _presenter,
+      builder: (context, _) {
+        final query = _queries[_dataset]!;
+        final results = _presenter.search(
+          _dataset,
+          query,
+          filters: _filters[_dataset],
+        );
+        return Scaffold(
+          appBar: AppBar(
+            backgroundColor: colors.primary,
+            foregroundColor: colors.onPrimary,
+            title: Text(
+              _dataset == JobDataset.software
+                  ? 'Search Software Engineering Jobs'
+                  : 'Search AI Careers',
+            ),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.account_circle),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => ProfileScreen()),
+                ),
+              ),
+            ],
+          ),
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: SegmentedButton<JobDataset>(
+                          segments: const [
+                            ButtonSegment(
+                              value: JobDataset.software,
+                              label: Text('Software Jobs'),
+                            ),
+                            ButtonSegment(
+                              value: JobDataset.ai,
+                              label: Text('AI Careers'),
+                            ),
+                          ],
+                          selected: {_dataset},
+                          onSelectionChanged: (selection) => setState(() {
+                            _drafts[_dataset] = _search.text;
+                            _dataset = selection.single;
+                            _search.text = _drafts[_dataset]!;
+                          }),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      if (_dataset == JobDataset.ai)
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 12),
+                          child: Text(
+                            'Explore career data by country and year, including future projections. These are not current job postings.',
                           ),
                         ),
-
-                        const SizedBox(height: 12),
-
-                        ElevatedButton.icon(
-                          onPressed: () {
-                            _searchJobs();
-                            setState(() {});
-                          },
-                          icon: const Icon(Icons.search),
-                          label: const Text('Search'),
-                        ),
-
-                        const SizedBox(height: 24),
-                        buildChildren(),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-    );
-  }
-
-  // returns all searchable jobs that match current filter, or a different text message if filter is empty or nothing matches filter.
-  Expanded buildChildren() {
-    // empty filter
-    if (searchFilter == "") {
-      return Expanded(
-        child: Text("Type a job name, then press Search to see results."),
-      );
-      // no matching results
-    } else if (displayedJobs.isEmpty) {
-      return Expanded(
-        child: Text("No jobs match your filter. Try shortening your search."),
-      );
-    }
-    // otherwise, all the matching jobs!
-    return Expanded(
-      child: ListView.builder(
-        itemCount: displayedJobs.length,
-        itemBuilder: (context, index) {
-          final assignment = displayedJobs[index];
-          return Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Company and job information
-                  Text.rich(
-                    TextSpan(
-                      children: <TextSpan>[
-                        TextSpan(
-                          text: "${assignment.companyName}\n",
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        TextSpan(text: assignment.jobName),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // Location, salary, and save checkbox
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          assignment.location,
-                          overflow: TextOverflow.ellipsis,
+                      TextField(
+                        controller: _search,
+                        onSubmitted: (_) => _runSearch(),
+                        decoration: const InputDecoration(
+                          labelText: 'Job Title',
+                          hintText: 'Example: Software Engineer',
+                          border: OutlineInputBorder(),
                         ),
                       ),
-                      const SizedBox(width: 12),
-
-                      Expanded(
-                        child: Text(
-                          assignment.salary,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      const SizedBox(height: 12),
+                      ElevatedButton.icon(
+                        onPressed: _runSearch,
+                        icon: const Icon(Icons.search),
+                        label: const Text('Search'),
                       ),
-
-                      Checkbox(
-                        value: assignment.isSaved,
-                        onChanged: (_) async {
-                          await _jobSearchPresenter.toggleSaved(
-                            assignment.index,
-                            !assignment.isSaved,
-                          );
-                          setState(() {});
-                        },
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed:
+                                _presenter.loading || _presenter.error != null
+                                ? null
+                                : _showFilters,
+                            icon: const Icon(Icons.filter_list),
+                            label: Text(
+                              'Filters (${_filters[_dataset]!.count})',
+                            ),
+                          ),
+                          if (!_presenter.loading && _presenter.error == null)
+                            Text(
+                              '${results.length} ${results.length == 1 ? 'result' : 'results'}',
+                            ),
+                          if (_filters[_dataset]!.count > 0)
+                            TextButton(
+                              onPressed: () => setState(
+                                () => _filters[_dataset] = JobFilters(),
+                              ),
+                              child: const Text('Clear filters'),
+                            ),
+                        ],
                       ),
+                      const SizedBox(height: 8),
                     ],
                   ),
-                ],
-              ),
+                ),
+                if (_presenter.loading)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (_presenter.error != null)
+                  SliverToBoxAdapter(
+                    child: Column(
+                      children: [
+                        Text(_presenter.error!),
+                        TextButton(
+                          onPressed: _reload,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  )
+                else if (results.isEmpty)
+                  const SliverToBoxAdapter(
+                    child: Text(
+                      'No jobs match. Try clearing filters or changing your job title.',
+                    ),
+                  )
+                else
+                  SliverList.builder(
+                    itemCount: results.length,
+                    itemBuilder: (context, index) {
+                      final job = results[index];
+                      return JobCard(
+                        job: job,
+                        actions: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Checkbox(
+                                value: job.isSaved,
+                                semanticLabel: 'Save ${job.jobName}',
+                                onChanged: _busy.contains(job.id)
+                                    ? null
+                                    : (_) async {
+                                        if (job.isSaved) {
+                                          await _remove(job);
+                                        } else {
+                                          await showJobAppointment(
+                                            context,
+                                            _presenter,
+                                            job,
+                                          );
+                                        }
+                                      },
+                              ),
+                              Text(job.isSaved ? 'Saved' : 'Save job'),
+                            ],
+                          ),
+                          if (job.isSaved)
+                            TextButton.icon(
+                              onPressed: _busy.contains(job.id)
+                                  ? null
+                                  : () => showJobAppointment(
+                                      context,
+                                      _presenter,
+                                      job,
+                                    ),
+                              icon: const Icon(Icons.calendar_month),
+                              label: const Text('Schedule interview'),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+              ],
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
