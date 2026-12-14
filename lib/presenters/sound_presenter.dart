@@ -50,22 +50,24 @@ class SoundPresenter extends ChangeNotifier {
     ),
 
     MotivationOption(
-      title: 'Interview Motivation',
-      source: 'YOUTUBE_VIDEO_ID_1',
+      title: 'Before Your Interview',
+      source: 'DzbFBgGUGdU',
       type: MotivationType.youtube,
+      //https://youtu.be/DzbFBgGUGdU?si=_lBqWPcbXtYli3iq
     ),
 
     MotivationOption(
-      title: 'Calm Your Interview Nerves',
-      source: 'YOUTUBE_VIDEO_ID_2',
+      title: 'Get Hired Interview Tips',
+      source: '0siE31sqz0Q',
       type: MotivationType.youtube,
+      //https://youtu.be/0siE31sqz0Q?si=1KOiFQvgb0SAA0uT
     ),
 
     MotivationOption(
-      title: 'Interview Confidence Pep Talk',
-      source: 'efcdbjLZUhk',
+      title: 'Interview Pump Up',
+      source: 'oYwS1vEiF38',
       type: MotivationType.youtube,
-      //https://youtu.be/efcdbjLZUhk?si=q2DB4j6qOod6f8QX
+      //https://youtu.be/oYwS1vEiF38?si=-60tFs015Sxu08vO
     ),
   ];
 
