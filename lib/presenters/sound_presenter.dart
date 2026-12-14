@@ -40,40 +40,12 @@ class SoundPresenter extends ChangeNotifier {
       category: SoundCategory.calming,
       loop: true,
     ),
-
-    SoundOption(
-      title: 'Interview Pep Talk',
-      fileName: 'pep_talk.mp3',
-      category: SoundCategory.motivation,
-      loop: false,
-    ),
-
-    SoundOption(
-    title: '15 Minutes of Motivation',
-    fileName: '15_minutes_of_motivation.mp3',
-    category: SoundCategory.motivation,
-    loop: false,
-  ),
-
-  SoundOption(
-    title: 'Motivation 2',
-    fileName: 'motivational_2.mp3',
-    category: SoundCategory.motivation,
-    loop: false,
-  ),
-
-  SoundOption(
-    title: 'Motivation 3',
-    fileName: 'motivational_3.mp3',
-    category: SoundCategory.motivation,
-    loop: false,
-  ),
   ];
 
   final List<MotivationOption> motivationOptions = const [
     MotivationOption(
       title: '15 Minute Confidence Boost',
-      source: '15_minutes_of_motivation.mp3',
+      source: '15_minutes_of_confidence.mp3',
       type: MotivationType.audio,
     ),
 
@@ -91,8 +63,9 @@ class SoundPresenter extends ChangeNotifier {
 
     MotivationOption(
       title: 'Interview Confidence Pep Talk',
-      source: 'YOUTUBE_VIDEO_ID_3',
+      source: 'efcdbjLZUhk',
       type: MotivationType.youtube,
+      //https://youtu.be/efcdbjLZUhk?si=q2DB4j6qOod6f8QX
     ),
   ];
 

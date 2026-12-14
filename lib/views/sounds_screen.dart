@@ -212,7 +212,7 @@ class SoundsScreen extends StatefulWidget {
               items: _soundPresenter.motivationOptions.map(
                 (option) => DropdownMenuItem<MotivationOption>(
                     value: option,
-                    child: Row(
+                    child: Row(mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           option.type == MotivationType.audio
@@ -223,18 +223,28 @@ class SoundsScreen extends StatefulWidget {
 
                         const SizedBox(width: 8),
 
-                        Flexible(
-                          child: Text(option.title),
-                        ),
+                        Text(option.title),
+                        
                       ],
                     ),
                   ),
               ).toList(),
 
-              onChanged: (sound) {
+              onChanged: (option) async {
+                if (option == null) return;
                 setState(() {
-                  _selectedMotivation = sound;
+                  _selectedMotivation = option;
                 });
+
+                if (option.type == MotivationType.audio) {
+                  await _soundPresenter.stopSound();
+                } else {
+                  await _soundPresenter.stopSound();
+
+                  _youtubeController.loadVideoById(
+                    videoId: option.source,
+                  );
+                }
               },
             ),
 
@@ -242,9 +252,12 @@ class SoundsScreen extends StatefulWidget {
 
               if (_selectedMotivation?.type ==
                   MotivationType.youtube)
-                YoutubePlayer(
-                  controller: _youtubeController,
-                ),
+                  AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: YoutubePlayer(
+                      controller: _youtubeController,
+                    ),
+                  ),
 
 
             const SizedBox(height: 12),
@@ -252,14 +265,31 @@ class SoundsScreen extends StatefulWidget {
             ElevatedButton.icon(
               onPressed: _selectedMotivation == null
                   ? null
-                  : () {
-                      _soundPresenter.playMotivationAudio(
-                        _selectedMotivation!,
-                      );
+                  : () async{
+
+                      final option = _selectedMotivation!;
+
+                      if (option.type == MotivationType.audio) {
+                        await _soundPresenter.playMotivationAudio(
+                        option,
+                        );
+                      } else {
+                        await _soundPresenter.stopSound();
+
+                        _youtubeController.loadVideoById(
+                          videoId: option.source,
+                        );
+                      }
                     },
-              icon: const Icon(Icons.play_arrow),
-              label: const Text(
-                'Play Motivation',
+              icon:  Icon(
+                _selectedMotivation?.type == MotivationType.youtube
+                  ? Icons.smart_display
+                  : Icons.play_arrow,
+              ),
+              label: Text(
+                _selectedMotivation?.type == MotivationType.youtube
+                    ? 'Play Video'
+                    : 'Play Motivation',
               ),
             ),
 
