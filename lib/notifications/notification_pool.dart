@@ -6,7 +6,8 @@ final AuthPresenter _presenter = AuthPresenter();
 Future<void> scheduleAllNotifications() async {
     final info = await _presenter.getAccountInfo();
     final timed = [
-    (id: 2001, kind: NotificationKind.birday, when: DateTime(info?.birthday ?? null),
+    if (info != null)
+    (id: 2001, kind: NotificationKind.birday, when: info.birthday,
     title: "Happy Birthday!", body: "Congrats on making another lap around the sun!"),
     ];
       for (final n in timed) {

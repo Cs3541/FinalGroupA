@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/job_search.dart';
+import '../notifications/local_notifications.dart';
 
 import 'package:csv/csv.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -48,6 +49,9 @@ class JobSearchPresenter {
             currentRow,
             savedDocData,
           );
+        if (interviewDate != null) {
+           scheduleReminder(id: currentRow, kind: NotificationKind.interviewTimes, when: interviewDate, title: "Interview Reminder", body: "You have an in"); 
+        }
           confidenceLevel = await SearchableJob.getConfidenceLevel(
             currentRow,
             savedDocData,
