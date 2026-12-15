@@ -22,13 +22,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
 
   final List<Widget> _screens = [
-    HomeScreen(),
+
     CityComparisonScreen(),
     JobSearchScreen(controller: ReloadScreenNotifier()),
     JobTrackerScreen(controller: ReloadScreenNotifier()),
     CareerGoalsScreen(),
-    SoundsScreen(),
     const CalendarScreen(),
+    SoundsScreen(),
+    VideoScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -50,12 +51,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
         items: [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            backgroundColor: bgColor,
-            label: 'Home',
-          ),
-
           BottomNavigationBarItem(
             icon: Icon(Icons.location_city),
             backgroundColor: bgColor,
@@ -79,16 +74,21 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             backgroundColor: bgColor,
             label: 'Career Goals',
           ),
-
-          BottomNavigationBarItem(
-            icon: Icon(Icons.music_note),
-            label: 'Sounds',
-          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.calendar_month),
             backgroundColor: bgColor,
             label: 'Calendar',
           ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.music_note),
+            label: 'Sounds',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.play_arrow),
+            backgroundColor: bgColor,
+            label: 'Videos',
+          ),
+          
         ],
       ),
     );
