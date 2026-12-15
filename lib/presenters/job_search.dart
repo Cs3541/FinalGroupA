@@ -49,9 +49,6 @@ class JobSearchPresenter {
             currentRow,
             savedDocData,
           );
-        if (interviewDate != null) {
-           scheduleReminder(id: currentRow, kind: NotificationKind.interviewTimes, when: interviewDate, title: "Interview Reminder", body: "You have an in"); 
-        }
           confidenceLevel = await SearchableJob.getConfidenceLevel(
             currentRow,
             savedDocData,
@@ -95,8 +92,15 @@ class JobSearchPresenter {
 
   Future<void> editInterviewDate(int index, DateTime interviewDate) async {
     await SearchableJob.editInterviewDate(index, interviewDate);
-    jobs.firstWhere((test) => test.index == index).interviewDate =
-        interviewDate;
+    final job = jobs.firstWhere((test) => test.index == index);
+    job.interviewDate = interviewDate;
+
+    final notificationId = 10000 + index;
+    if (interviewDate.isAfter(DateTime.now())) {
+    await scheduleReminder(id: notificationId, kind: NotificationKind.interviewTimes, when: interviewDate, title: "Interview Reminder", body: 'You have an interview with ${job.companyName} today!');
+    } else {
+    await cancelReminder(notificationId);
+    }
   }
 
   Future<void> editConfidenceLevel(int index, String confidenceLevel) async {
