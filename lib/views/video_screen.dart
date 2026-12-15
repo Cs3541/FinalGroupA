@@ -12,9 +12,10 @@ class _VideoScreenState extends State<VideoScreen> {
   late YoutubePlayerController _controller;
 
   final Map<String, String> _videos = {
-    'wawa': 'W5VX1TJfYFA',
-    'wawa2': 'W5VX1TJfYFA',
-    'wawa3': 'W5VX1TJfYFA',
+    'Interview Tips': 'sQweshdUWdI',
+    'Tech Career Tier List': 'PjIfXbcQnd4',
+    'Software Engineering Interview Example': '1qw5ITr3k9E',
+    'Common Interview Questions': 'GFBDd1zm8u4',
   };
 
   late String _selectedTitle;
@@ -55,10 +56,11 @@ class _VideoScreenState extends State<VideoScreen> {
         foregroundColor: colorScheme.onPrimary,
         title: const Text("Videos"),
       ),
-      body: Center(
+      body: SafeArea(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            YoutubePlayer(controller: _controller),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: DropdownButton<String>(
@@ -73,8 +75,8 @@ class _VideoScreenState extends State<VideoScreen> {
                 onChanged: _onVideoChanged,
               ),
             ),
-            const SizedBox(height: 16),
-            YoutubePlayer(controller: _controller),
+            
+            
           ],
         ),
       ),
