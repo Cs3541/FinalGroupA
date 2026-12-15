@@ -9,6 +9,7 @@ class Interview {
     required this.startsAt,
     this.location = '',
     this.notes = '',
+    this.jobId,
   });
 
   final String id;
@@ -17,6 +18,7 @@ class Interview {
   final DateTime startsAt;
   final String location;
   final String notes;
+  final String? jobId;
 
   Map<String, dynamic> toMap() => {
     'company': company,
@@ -24,6 +26,7 @@ class Interview {
     'startsAt': Timestamp.fromDate(startsAt),
     'location': location,
     'notes': notes,
+    if (jobId != null) 'jobId': jobId,
   };
 
   factory Interview.fromMap(String id, Map<String, dynamic> data) => Interview(
@@ -33,6 +36,7 @@ class Interview {
     startsAt: (data['startsAt'] as Timestamp).toDate(),
     location: data['location'] as String? ?? '',
     notes: data['notes'] as String? ?? '',
+    jobId: data['jobId'] as String?,
   );
 }
 
@@ -58,8 +62,36 @@ class InterviewRepository {
     final ref = interview.id.isEmpty
         ? _collection.doc()
         : _collection.doc(interview.id);
-    await ref.set(interview.toMap());
+    if (interview.jobId != null &&
+        !interview.startsAt.isAfter(DateTime.now())) {
+      throw ArgumentError('Choose a future interview time.');
+    }
+    final batch = FirebaseFirestore.instance.batch();
+    batch.set(ref, interview.toMap());
+    if (interview.jobId != null) {
+      batch.set(
+        _collection.parent!.collection('savedJobs').doc(interview.jobId),
+        {
+          'interviewDate': Timestamp.fromDate(interview.startsAt),
+          'interviewCompany': interview.company,
+        },
+        SetOptions(merge: true),
+      );
+    }
+    await batch.commit();
   }
 
-  Future<void> delete(String id) => _collection.doc(id).delete();
+  Future<void> delete(String id) async {
+    final ref = _collection.doc(id);
+    final snapshot = await ref.get();
+    final jobId = snapshot.data()?['jobId'] as String?;
+    final batch = FirebaseFirestore.instance.batch();
+    batch.delete(ref);
+    if (jobId != null) {
+      batch.set(_collection.parent!.collection('savedJobs').doc(jobId), {
+        'interviewDate': FieldValue.delete(),
+      }, SetOptions(merge: true));
+    }
+    await batch.commit();
+  }
 }
