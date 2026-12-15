@@ -138,6 +138,9 @@ class JobSearchPresenter extends ChangeNotifier {
     notifyListeners();
   }
 
+  int _notificationId(SearchableJob job) {
+    return 10000 + (job.index * 2) + (job.isAi ? 1 : 0);
+  }
   List<SearchableJob> search(
     JobDataset dataset,
     String query, {
@@ -156,13 +159,30 @@ class JobSearchPresenter extends ChangeNotifier {
     DateTime? appointment,
     String? company,
     String? confidence,
-  }) => _repository.save(
+  }) async { 
+   await _repository.save(
     job,
     appointment: appointment,
     company: company,
     confidence: confidence,
   );
-  Future<void> remove(SearchableJob job) => _repository.remove(job);
+    if (appointment != null && appointment.isAfter(DateTime.now())) {
+    final notificationId = _notificationId(job);
+    
+    await scheduleReminder(
+        id: notificationId,
+        kind: NotificationKind.interviewTimes,
+        when: appointment.subtract(const Duration(hours: 1)),
+        title: "interview Reminder",
+        body: 'You have an interview with ${company ?? job.companyName} today!',
+    );
+    }
+}
+
+  Future<void> remove(SearchableJob job) async { 
+    await _repository.remove(job);
+    await cancelReminder(_notificationId(job));
+  }
 
   @override
   void dispose() {
