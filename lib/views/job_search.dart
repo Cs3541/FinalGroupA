@@ -7,6 +7,7 @@ import '../widgets/job_card.dart';
 import 'job_appointment_dialog.dart';
 import 'profile_screen.dart';
 import 'job_filters_sheet.dart';
+import 'job_journal_screen.dart';
 
 class JobSearchScreen extends ReloadableScreen {
   JobSearchScreen({super.key, required super.controller, this.presenter});
@@ -159,6 +160,14 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
+                      TextButton.icon(
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(builder: (_) => const JobJournalScreen()),
+                        ),
+                        icon: const Icon(Icons.book_outlined),
+                        label: const Text('Job Search Journal'),
+                      ),
                       if (_dataset == JobDataset.ai)
                         const Padding(
                           padding: EdgeInsets.only(bottom: 12),
