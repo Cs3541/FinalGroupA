@@ -125,6 +125,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
+            heroTag: 'calendarFab',
             onPressed: () => _edit(),
             icon: const Icon(Icons.add),
             label: const Text('Add interview'),

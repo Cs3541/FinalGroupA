@@ -228,7 +228,7 @@ class _CareerGoalsScreenState extends State<CareerGoalsScreen> {
               ],
             ),
 
-      floatingActionButton: AddFab(onPressed: _showAddCareerGoalDialog),
+      floatingActionButton: AddFab(heroTag: 'careerGoalsFab', onPressed: _showAddCareerGoalDialog),
     );
   }
 
