@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/job_search.dart';
+import '../models/practice.dart';
+import '../widgets/practice_fields.dart';
 import '../presenters/job_search.dart';
 
 const confidenceLevels = [
@@ -40,6 +42,7 @@ class _JobAppointmentDialogState extends State<_JobAppointmentDialog> {
   DateTime? _appointment;
   String? _confidence;
   String? _error;
+  PracticeSettings? _practice;
   bool _saving = false;
   final _form = GlobalKey<FormState>();
 
@@ -49,6 +52,7 @@ class _JobAppointmentDialogState extends State<_JobAppointmentDialog> {
     _company = TextEditingController(
       text: widget.job.interviewCompany ?? widget.job.companyName,
     );
+    _practice = widget.job.practice;
     _appointment = widget.job.interviewDate;
     _confidence = widget.job.confidenceLevel ?? confidenceLevels[2];
   }
@@ -102,6 +106,7 @@ class _JobAppointmentDialogState extends State<_JobAppointmentDialog> {
     try {
       await widget.presenter.save(
         widget.job,
+        practice: _practice,
         appointment: schedule ? _appointment : null,
         company: _company.text.trim(),
         confidence: widget.tracking ? _confidence : null,
@@ -185,6 +190,12 @@ class _JobAppointmentDialogState extends State<_JobAppointmentDialog> {
                     onChanged: _saving
                         ? null
                         : (value) => setState(() => _confidence = value),
+                  ),
+                if (_appointment != null)
+                  PracticeFields(
+                    interview: _appointment!,
+                    value: _practice,
+                    onChanged: _saving ? null : (value) => setState(() => _practice = value),
                   ),
                 if (_error != null)
                   Text(

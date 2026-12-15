@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/interview.dart';
 import '../presenters/calendar_presenter.dart';
+import '../models/practice.dart';
+import '../widgets/practice_fields.dart';
 import 'calendar_month_grid.dart';
 
 class CalendarScreen extends StatefulWidget {
@@ -190,6 +192,7 @@ class _InterviewDialogState extends State<_InterviewDialog> {
   late final TextEditingController _notes;
   late DateTime _date;
   late TimeOfDay _time;
+  PracticeSettings? _practice;
   bool _saving = false;
   String? _error;
 
@@ -201,6 +204,7 @@ class _InterviewDialogState extends State<_InterviewDialog> {
     _role = TextEditingController(text: item?.role);
     _location = TextEditingController(text: item?.location);
     _notes = TextEditingController(text: item?.notes);
+    _practice = item?.practice;
     _date = item?.startsAt ?? widget.presenter.selectedDate;
     _time = item == null
         ? const TimeOfDay(hour: 9, minute: 0)
@@ -279,6 +283,11 @@ class _InterviewDialogState extends State<_InterviewDialog> {
                     icon: const Icon(Icons.schedule),
                     label: Text(_time.format(context)),
                   ),
+                  PracticeFields(
+                    interview: DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute),
+                    value: _practice,
+                    onChanged: _saving ? null : (value) => setState(() => _practice = value),
+                  ),
                   TextFormField(
                     controller: _location,
                     enabled: !_saving,
@@ -351,6 +360,7 @@ class _InterviewDialogState extends State<_InterviewDialog> {
           company: _company.text.trim(),
           role: _role.text.trim(),
           startsAt: startsAt,
+          practice: _practice,
           location: _location.text.trim(),
           notes: _notes.text.trim(),
         ),

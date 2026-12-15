@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'practice.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class Interview {
@@ -10,6 +11,7 @@ class Interview {
     this.location = '',
     this.notes = '',
     this.jobId,
+    this.practice,
   });
 
   final String id;
@@ -19,6 +21,7 @@ class Interview {
   final String location;
   final String notes;
   final String? jobId;
+  final PracticeSettings? practice;
 
   Map<String, dynamic> toMap() => {
     'company': company,
@@ -26,6 +29,7 @@ class Interview {
     'startsAt': Timestamp.fromDate(startsAt),
     'location': location,
     'notes': notes,
+    'practice': practice?.toMap(),
     if (jobId != null) 'jobId': jobId,
   };
 
@@ -36,6 +40,7 @@ class Interview {
     startsAt: (data['startsAt'] as Timestamp).toDate(),
     location: data['location'] as String? ?? '',
     notes: data['notes'] as String? ?? '',
+    practice: PracticeSettings.read(data['practice']),
     jobId: data['jobId'] as String?,
   );
 }
@@ -74,6 +79,7 @@ class InterviewRepository {
         {
           'interviewDate': Timestamp.fromDate(interview.startsAt),
           'interviewCompany': interview.company,
+          'practice': interview.practice?.toMap(),
         },
         SetOptions(merge: true),
       );
@@ -90,6 +96,7 @@ class InterviewRepository {
     if (jobId != null) {
       batch.set(_collection.parent!.collection('savedJobs').doc(jobId), {
         'interviewDate': FieldValue.delete(),
+        'practice': FieldValue.delete(),
       }, SetOptions(merge: true));
     }
     await batch.commit();

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'practice.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 enum JobDataset { software, ai }
@@ -29,6 +30,7 @@ class SearchableJob {
   bool isSaved;
   DateTime? interviewDate;
   String? confidenceLevel;
+  PracticeSettings? practice;
   String? interviewCompany;
 
   // Preserve legacy software IDs; AI rows have their own namespace.
@@ -58,6 +60,7 @@ class SavedJobRepository {
     DateTime? appointment,
     String? company,
     String? confidence,
+    PracticeSettings? practice,
   }) async {
     if (appointment != null && !appointment.isAfter(DateTime.now())) {
       throw ArgumentError('Choose a future interview time.');
@@ -72,10 +75,12 @@ class SavedJobRepository {
       if (appointment != null)
         'interviewCompany': company?.trim() ?? job.companyName,
       'confidenceLevel': ?confidence,
+      if (appointment != null) 'practice': practice?.toMap(),
     }, SetOptions(merge: true));
     if (appointment != null) {
       batch.set(user.collection('interviews').doc(job.interviewId), {
         'jobId': job.id,
+        'practice': practice?.toMap(),
         'company': company?.trim() ?? job.companyName,
         'role': job.jobName,
         'location': job.location,
