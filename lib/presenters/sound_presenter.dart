@@ -40,35 +40,68 @@ class SoundPresenter extends ChangeNotifier {
       category: SoundCategory.calming,
       loop: true,
     ),
+  ];
 
-    SoundOption(
-      title: 'Interview Pep Talk',
-      fileName: 'pep_talk.mp3',
-      category: SoundCategory.motivation,
-      loop: false,
+  final List<MotivationOption> motivationOptions = const [
+    MotivationOption(
+      title: '15 Minute Confidence Boost',
+      source: '15_minutes_of_confidence.mp3',
+      type: MotivationType.audio,
     ),
 
-    SoundOption(
-    title: 'Motivation 1',
-    fileName: 'motivational_1.mp3',
-    category: SoundCategory.motivation,
-    loop: false,
-  ),
+    MotivationOption(
+      title: 'Before Your Interview',
+      source: 'DzbFBgGUGdU',
+      type: MotivationType.youtube,
+      //https://youtu.be/DzbFBgGUGdU?si=_lBqWPcbXtYli3iq
+    ),
 
-  SoundOption(
-    title: 'Motivation 2',
-    fileName: 'motivational_2.mp3',
-    category: SoundCategory.motivation,
-    loop: false,
-  ),
+    MotivationOption(
+      title: 'Get Hired Interview Tips',
+      source: '0siE31sqz0Q',
+      type: MotivationType.youtube,
+      //https://youtu.be/0siE31sqz0Q?si=1KOiFQvgb0SAA0uT
+    ),
 
-  SoundOption(
-    title: 'Motivation 3',
-    fileName: 'motivational_3.mp3',
-    category: SoundCategory.motivation,
-    loop: false,
-  ),
+    MotivationOption(
+      title: 'Interview Pump Up',
+      source: 'oYwS1vEiF38',
+      type: MotivationType.youtube,
+      //https://youtu.be/oYwS1vEiF38?si=-60tFs015Sxu08vO
+    ),
   ];
+
+  Future<void> playMotivationAudio(
+    MotivationOption option,
+  ) async {
+    if (option.type != MotivationType.audio) {
+      return;
+    }
+
+    await _audioPlayer.stop();
+
+    await _audioPlayer.setReleaseMode(
+      ReleaseMode.release,
+    );
+
+    await _audioPlayer.play(
+      AssetSource(
+        'audio/${option.source}',
+      ),
+    );
+
+    _currentSound = SoundOption(
+      title: option.title,
+      fileName: option.source,
+      category: SoundCategory.motivation,
+      loop: false,
+    );
+
+    _isPaused = false;
+
+    notifyListeners();
+  }
+
 
   List<SoundOption> get calmingSounds {
     return sounds

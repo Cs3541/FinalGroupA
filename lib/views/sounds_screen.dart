@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../presenters/sound_presenter.dart';
 import '../models/sound_model.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 class SoundsScreen extends StatefulWidget {
   const SoundsScreen({super.key});
@@ -11,13 +12,22 @@ class SoundsScreen extends StatefulWidget {
 
   class _SoundsScreenState extends State<SoundsScreen> {
     final SoundPresenter _soundPresenter = SoundPresenter();
-    SoundOption? _selectedMotivation;
+    MotivationOption? _selectedMotivation;
+
+    late final YoutubePlayerController _youtubeController;
 
   @override
     void initState() {
       super.initState();
 
       _soundPresenter.addListener(_updateScreen);
+
+      _youtubeController = YoutubePlayerController(
+      params: const YoutubePlayerParams(
+        showControls: true,
+        showFullscreenButton: true,
+      ),
+    );
   }
 
   void _updateScreen() {
@@ -30,6 +40,7 @@ class SoundsScreen extends StatefulWidget {
   void dispose() {
     _soundPresenter.removeListener(_updateScreen);
     _soundPresenter.dispose();
+    _youtubeController.close();
 
     super.dispose();
   }
@@ -192,39 +203,93 @@ class SoundsScreen extends StatefulWidget {
 
             const SizedBox(height: 12),
 
-            DropdownButtonFormField<SoundOption>(
+            DropdownButtonFormField<MotivationOption>(
               value: _selectedMotivation,
               decoration: const InputDecoration(
-                labelText: 'Motivational Audio',
+                labelText: 'Choose Pep Talk',
                 border: OutlineInputBorder(),
               ),
-              items: _soundPresenter.motivationSounds.map(
-                (sound) => DropdownMenuItem<SoundOption>(
-                    value: sound,
-                    child: Text(sound.title),
+              items: _soundPresenter.motivationOptions.map(
+                (option) => DropdownMenuItem<MotivationOption>(
+                    value: option,
+                    child: Row(mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          option.type == MotivationType.audio
+                              ? Icons.headphones
+                              : Icons.smart_display,
+                          size: 20,
+                        ),
+
+                        const SizedBox(width: 8),
+
+                        Text(option.title),
+                        
+                      ],
+                    ),
                   ),
               ).toList(),
 
-              onChanged: (sound) {
+              onChanged: (option) async {
+                if (option == null) return;
                 setState(() {
-                  _selectedMotivation = sound;
+                  _selectedMotivation = option;
                 });
+
+                if (option.type == MotivationType.audio) {
+                  await _soundPresenter.stopSound();
+                } else {
+                  await _soundPresenter.stopSound();
+
+                  _youtubeController.loadVideoById(
+                    videoId: option.source,
+                  );
+                }
               },
             ),
+
+            const SizedBox(height: 16),
+
+              if (_selectedMotivation?.type ==
+                  MotivationType.youtube)
+                  AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: YoutubePlayer(
+                      controller: _youtubeController,
+                    ),
+                  ),
+
 
             const SizedBox(height: 12),
 
             ElevatedButton.icon(
               onPressed: _selectedMotivation == null
                   ? null
-                  : () {
-                      _soundPresenter.playSound(
-                        _selectedMotivation!,
-                      );
+                  : () async{
+
+                      final option = _selectedMotivation!;
+
+                      if (option.type == MotivationType.audio) {
+                        await _soundPresenter.playMotivationAudio(
+                        option,
+                        );
+                      } else {
+                        await _soundPresenter.stopSound();
+
+                        _youtubeController.loadVideoById(
+                          videoId: option.source,
+                        );
+                      }
                     },
-              icon: const Icon(Icons.play_arrow),
-              label: const Text(
-                'Play Motivation',
+              icon:  Icon(
+                _selectedMotivation?.type == MotivationType.youtube
+                  ? Icons.smart_display
+                  : Icons.play_arrow,
+              ),
+              label: Text(
+                _selectedMotivation?.type == MotivationType.youtube
+                    ? 'Play Video'
+                    : 'Play Motivation',
               ),
             ),
 
