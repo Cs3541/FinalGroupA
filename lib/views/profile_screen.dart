@@ -1,6 +1,7 @@
 import '/models/account_info.dart';
 import 'package:flutter/material.dart';
 import '../presenters/auth_presenter.dart';
+import '../notifications/notification_pool.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -11,6 +12,7 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final AuthPresenter _presenter = AuthPresenter();
   late Future<AccountInfo?> _accountInfoFuture;
+  
 
   void initState() {
     super.initState();

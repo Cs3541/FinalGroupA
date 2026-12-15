@@ -1,16 +1,14 @@
 import './local_notifications.dart';
-//import '../presenters/auth_presenter.dart';
+import '../presenters/auth_presenter.dart';
 
-//final AuthPresenter _presenter = AuthPresenter();
+final AuthPresenter _presenter = AuthPresenter();
 
 Future<void> scheduleAllNotifications() async {
-    final now = DateTime.now();
-//    final info = await _presenter.getAccountInfo();
+    final info = await _presenter.getAccountInfo();
     final timed = [
-//    (id: 2001, kind: NotificationKind.sleepBased, when: DateTime(now.year, now.month, now.day, info?.sleepStart.hour ?? 20, info?.sleepStart.minute ?? 00),
-//    title: "Bedtime", body: "Your bedtime has arrived, go to sleep!"),
- //   (id: 2002, kind: NotificationKind.sleepBased, when: DateTime(now.year, now.month, now.day, info?.sleepEnd.hour ?? 08, info?.sleepEnd.minute ?? 00),
-//    title: "Wake-up!", body: "remember to log your sleep!"),
+    if (info != null)
+    (id: 2001, kind: NotificationKind.birday, when: info.birthday,
+    title: "Happy Birthday!", body: "Congrats on making another lap around the sun!"),
     ];
       for (final n in timed) {
     if (!n.when.isAfter(DateTime.now())) continue; // skip times already passed

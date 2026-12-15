@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../models/job_search.dart';
+import '../notifications/local_notifications.dart';
 
 class JobSearchPresenter extends ChangeNotifier {
   JobSearchPresenter({SavedJobRepository? repository, AssetBundle? bundle})

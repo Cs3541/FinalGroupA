@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import './notifications/local_notifications.dart';
+import './notifications/notification_pool.dart';
 import 'views/login_screen.dart';
 import 'views/main_navigation_screen.dart';
 
@@ -114,7 +115,8 @@ class SplashScreen extends StatelessWidget {
         }
 
         if (snapshot.hasData) {
-          return const MainNavigationScreen();
+            scheduleAllNotifications();
+            return const MainNavigationScreen();
         }
 
         return const LoginScreen();
