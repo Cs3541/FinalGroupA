@@ -6,7 +6,7 @@ import 'package:awesomejobs/views/job_tracker.dart';
 import 'package:awesomejobs/widgets/reloadable_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:awesomejobs/views/city_comparison_screen.dart';
-
+import 'package:awesomejobs/views/video_screen.dart';
 import 'sounds_screen.dart';
 import 'home_screen.dart';
 
@@ -27,6 +27,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     JobTrackerScreen(controller: ReloadScreenNotifier()),
     CareerGoalsScreen(),
     SoundsScreen(),
+    VideoScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -82,6 +83,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             icon: Icon(Icons.music_note),
             label: 'Sounds',
           ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.play_arrow),
+            label: 'Videos'
+          )
         ],
       ),
     );
