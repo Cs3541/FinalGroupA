@@ -59,18 +59,12 @@ class JobSearchPresenter {
           confidenceLevel = null;
         }
 
-        String salary = row.elementAt(5).toString();
-        if (salary.contains("(")) {
-          salary = salary.substring(0, salary.indexOf("("));
-        }
         jobs.add(
           SearchableJob(
             companyName: row.elementAt(0),
-            companyScore: score,
-            jobName: row.elementAt(2),
-            location: row.elementAt(3),
-            daySincePosted: row.elementAt(4),
-            salary: salary,
+            jobName: row.elementAt(1),
+            location: row.elementAt(2),
+            salary: row.elementAt(3),
             isSaved: isSaved,
             index: currentRow,
             interviewDate: interviewDate,

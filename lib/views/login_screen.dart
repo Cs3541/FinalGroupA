@@ -152,14 +152,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: _handleLogin,
                   child: const Text('Login'),
                 ),
-
-                TextButton(
+                const SizedBox(height: 5),
+                ElevatedButton(
                   onPressed: _handleGuestLogin,
                   child: const Text('Continue as Guest'),
                 ),
-
-                const SizedBox(height: 10),
-
+                const SizedBox(height: 5),
                 TextButton(
                   onPressed: () {
                     Navigator.push(
@@ -173,7 +171,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     "Don't have an account? Sign up",
                   ),
                 ),
-
                 TextButton(
                   onPressed: _handleForgotPassword,
                   child: const Text('Forgot Password?'),

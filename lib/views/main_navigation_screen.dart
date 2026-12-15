@@ -9,6 +9,7 @@ import 'package:awesomejobs/views/city_comparison_screen.dart';
 import 'package:awesomejobs/views/video_screen.dart';
 import 'sounds_screen.dart';
 import 'home_screen.dart';
+import 'calendar_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -27,7 +28,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     JobTrackerScreen(controller: ReloadScreenNotifier()),
     CareerGoalsScreen(),
     SoundsScreen(),
-    VideoScreen(),
+    const CalendarScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -83,11 +84,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             icon: Icon(Icons.music_note),
             label: 'Sounds',
           ),
-
           BottomNavigationBarItem(
-            icon: Icon(Icons.play_arrow),
-            label: 'Videos'
-          )
+            icon: Icon(Icons.calendar_month),
+            backgroundColor: bgColor,
+            label: 'Calendar',
+          ),
         ],
       ),
     );

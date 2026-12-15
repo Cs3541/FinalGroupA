@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../presenters/auth_presenter.dart';
 import '/views/profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -10,14 +9,14 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final AuthPresenter _authPresenter = AuthPresenter();
-
-
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Jobs Market & Salaries'),
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
         actions: [
           IconButton(
                 onPressed: () {
@@ -28,7 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   );
                 },
-                icon: const Icon(Icons.account_circle), color: Colors.white,
+                icon: const Icon(Icons.account_circle), color: Theme.of(context).colorScheme.onPrimary,
               )
         ],
       ),

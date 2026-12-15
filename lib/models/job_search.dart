@@ -3,12 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SearchableJob {
   final String jobName;
-  // probably gonna go unused but ya never know
-  final double companyScore;
   final String companyName;
   final String location;
-  // probably also gonna go unused
-  final String daySincePosted;
   // because the csv provides an estimated salary range, a String makes most sense, even if it looks dumb interally
   final String salary;
   // the row that the line is on the csv (starts at 0 with the first real entry)
@@ -22,10 +18,8 @@ class SearchableJob {
 
   SearchableJob({
     required this.jobName,
-    required this.companyScore,
     required this.companyName,
     required this.location,
-    required this.daySincePosted,
     required this.salary,
     required this.index,
     required this.isSaved,

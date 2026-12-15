@@ -2,6 +2,7 @@ import 'package:awesomejobs/models/job_search.dart';
 import 'package:awesomejobs/presenters/job_search.dart';
 import 'package:awesomejobs/widgets/reloadable_screen.dart';
 import 'package:flutter/material.dart';
+import '/views/profile_screen.dart';
 
 class JobTrackerScreen extends ReloadableScreen {
   JobTrackerScreen({super.key, required super.controller});
@@ -48,11 +49,19 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Job Tracker"),
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
-        actions: [],
-      ),
+        title: const Text("Job Tracker"), actions: [IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ProfileScreen(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.account_circle), color: Theme.of(context).colorScheme.onPrimary,
+              )]),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : Padding(
@@ -96,55 +105,61 @@ class _JobTrackerScreenState extends ReloadableScreenState<JobTrackerScreen> {
                 "Interview on ${displayedJobs[index].interviewDate!.month}/${displayedJobs[index].interviewDate!.day} ";
           }
           return Card(
-            //color: Color.fromARGB(255, 230, 255, 231),
             child: Padding(
               padding: const EdgeInsets.all(14.0),
-              child: ListTile(
-                // this displays title of the assignment
-                // so this is probably where text formatting code goes???
-                title: Text.rich(
-                  TextSpan(
-                    children: <TextSpan>[
-                      TextSpan(
-                        text: "${displayedJobs[index].companyName}\n",
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      TextSpan(
-                        text: "${displayedJobs[index].jobName}\n",
-                        style: TextStyle(),
-                      ),
-                      TextSpan(
-                        text: interviewDateDisplay,
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      TextSpan(
-                        text:
-                            displayedJobs[index].confidenceLevel ??
-                            confidenceLevelNames[2],
-                        style: TextStyle(),
-                      ),
-                    ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Job information
+                  Text.rich(
+                    TextSpan(
+                      children: <TextSpan>[
+                        TextSpan(
+                          text: "${assignment.companyName}\n",
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        TextSpan(text: "${assignment.jobName}\n"),
+                        TextSpan(
+                          text: interviewDateDisplay,
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        TextSpan(
+                          text:
+                              assignment.confidenceLevel ??
+                              confidenceLevelNames[2],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                trailing: SizedBox(
-                  width: 320,
-                  child: Row(
-                    spacing: 32,
+
+                  const SizedBox(height: 12),
+
+                  // Location, salary, and edit button
+                  Row(
                     children: [
-                      Expanded(child: Text(displayedJobs[index].location)),
-                      Expanded(child: Text(displayedJobs[index].salary)),
                       Expanded(
-                        child: IconButton(
-                          onPressed: () async {
-                            await _editJob(index, assignment.index);
-                            setState(() {});
-                          },
-                          icon: Icon(Icons.edit),
+                        child: Text(
+                          assignment.location,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          assignment.salary,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () async {
+                          await _editJob(index, assignment.index);
+                          setState(() {});
+                        },
+                        icon: const Icon(Icons.edit),
+                      ),
                     ],
                   ),
-                ),
+                ],
               ),
             ),
           );
