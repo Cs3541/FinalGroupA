@@ -1,170 +1,138 @@
-import "package:firebase_auth/firebase_auth.dart";
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+enum JobDataset { software, ai }
 
 class SearchableJob {
-  final String jobName;
-  // probably gonna go unused but ya never know
-  final double companyScore;
-  final String companyName;
-  final String location;
-  // probably also gonna go unused
-  final String daySincePosted;
-  // because the csv provides an estimated salary range, a String makes most sense, even if it looks dumb interally
-  final String salary;
-  // the row that the line is on the csv (starts at 0 with the first real entry)
-  final int index;
-  // when true, ends up on a saved jobs area
-  bool isSaved;
-  // interview date (doesn't have to exist)
-  DateTime? interviewDate;
-  // confidence level (1-5, defaults to 3; will have a dictionary that translates these levels to actual string descriptors)
-  String? confidenceLevel;
-
   SearchableJob({
     required this.jobName,
-    required this.companyScore,
     required this.companyName,
     required this.location,
-    required this.daySincePosted,
     required this.salary,
     required this.index,
-    required this.isSaved,
-    required this.interviewDate,
-    required this.confidenceLevel,
+    this.dataset = JobDataset.software,
+    this.experience = '',
+    this.education = '',
+    this.year = '',
+    this.primarySkill = '',
+    this.aiRisk = '',
+    this.isSaved = false,
+    this.interviewDate,
+    this.interviewCompany,
+    this.confidenceLevel,
   });
 
-  static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  static final _auth = FirebaseAuth.instance;
+  final String jobName, companyName, location, salary;
+  final int index;
+  final JobDataset dataset;
+  final String experience, education, year, primarySkill, aiRisk;
+  bool isSaved;
+  DateTime? interviewDate;
+  String? confidenceLevel;
+  String? interviewCompany;
 
-  static Future<void> toggleSaved(int index, bool isSaved) async {
-    final userId = _auth.currentUser?.uid;
-    if (userId == null) {
-      return;
-    }
+  // Preserve legacy software IDs; AI rows have their own namespace.
+  String get id => dataset == JobDataset.software ? '$index' : 'ai_$index';
+  String get interviewId => 'job_$id';
+  bool get isAi => dataset == JobDataset.ai;
+  String get heading => isAi ? jobName : companyName;
+  String get details => isAi
+      ? 'Experience: $experience\nEducation: $education\nDataset year: $year${primarySkill.isEmpty ? '' : '\nPrimary skill: $primarySkill'}${aiRisk.isEmpty ? '' : '\nAI risk: $aiRisk'}'
+      : jobName;
+}
 
-    // the "index" becomes the ID of the newly added entry (set handles adding and replacing so it's all good)
-    _firestore
-        .collection("users")
-        .doc(userId)
-        .collection("savedJobs")
-        .doc(index.toString())
-        .set({
-          "id": index.toString(),
-          "isSaved": isSaved,
-        }, SetOptions(merge: true));
+class SavedJobRepository {
+  DocumentReference<Map<String, dynamic>> get _user {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) throw StateError('Sign in to save jobs.');
+    return FirebaseFirestore.instance.collection('users').doc(uid);
   }
 
-  static Future<void> editInterviewDate(
-    int index,
-    DateTime interviewDate,
-  ) async {
-    final userId = _auth.currentUser?.uid;
-    if (userId == null) {
-      return;
-    }
+  Stream<Map<String, Map<String, dynamic>>> watch() => _user
+      .collection('savedJobs')
+      .snapshots()
+      .map((snapshot) => {for (final doc in snapshot.docs) doc.id: doc.data()});
 
-    // the "index" becomes the ID of the newly added entry (set handles adding and replacing so it's all good)
-    _firestore
-        .collection("users")
-        .doc(userId)
-        .collection("savedJobs")
-        .doc(index.toString())
-        .set({"interviewDate": interviewDate}, SetOptions(merge: true));
+  Future<void> save(
+    SearchableJob job, {
+    DateTime? appointment,
+    String? company,
+    String? confidence,
+  }) async {
+    if (appointment != null && !appointment.isAfter(DateTime.now())) {
+      throw ArgumentError('Choose a future interview time.');
+    }
+    final user = _user;
+    final batch = FirebaseFirestore.instance.batch();
+    batch.set(user.collection('savedJobs').doc(job.id), {
+      'id': job.id,
+      'dataset': job.dataset.name,
+      'isSaved': true,
+      if (appointment != null) 'interviewDate': Timestamp.fromDate(appointment),
+      if (appointment != null)
+        'interviewCompany': company?.trim() ?? job.companyName,
+      'confidenceLevel': ?confidence,
+    }, SetOptions(merge: true));
+    if (appointment != null) {
+      batch.set(user.collection('interviews').doc(job.interviewId), {
+        'jobId': job.id,
+        'company': company?.trim() ?? job.companyName,
+        'role': job.jobName,
+        'location': job.location,
+        'startsAt': Timestamp.fromDate(appointment),
+      }, SetOptions(merge: true));
+    }
+    await batch.commit();
   }
 
-  static Future<void> editConfidenceLevel(
-    int index,
-    String confidenceLevel,
-  ) async {
-    final userId = _auth.currentUser?.uid;
-    if (userId == null) {
-      return;
-    }
-
-    // the "index" becomes the ID of the newly added entry (set handles adding and replacing so it's all good)
-    _firestore
-        .collection("users")
-        .doc(userId)
-        .collection("savedJobs")
-        .doc(index.toString())
-        .set({"confidenceLevel": confidenceLevel}, SetOptions(merge: true));
+  // Removing a saved job also removes its linked appointment.
+  Future<void> remove(SearchableJob job) async {
+    final user = _user;
+    final batch = FirebaseFirestore.instance.batch();
+    batch.delete(user.collection('savedJobs').doc(job.id));
+    batch.delete(user.collection('interviews').doc(job.interviewId));
+    await batch.commit();
   }
+}
 
-  static Future<bool> isJobSaved(
-    int index,
-    Map<String, Map<String, dynamic>>? savedDocData,
-  ) async {
-    final userId = _auth.currentUser?.uid;
-    if (savedDocData == null || userId == null) {
-      return false;
-    }
-
-    try {
-      bool jobData = await savedDocData[index.toString()]?["isSaved"] ?? false;
-      return jobData;
-    } catch (e) {
-      print("Ew. ");
-      return false;
-    }
-  }
-
-  static Future<DateTime?> getInterviewDate(
-    int index,
-    Map<String, Map<String, dynamic>>? savedDocData,
-  ) async {
-    final userId = _auth.currentUser?.uid;
-    if (savedDocData == null || userId == null) {
-      return null;
-    }
-
-    try {
-      Timestamp? jobData =
-          await savedDocData[index.toString()]?["interviewDate"];
-      if (jobData != null) {
-        return jobData.toDate();
-      }
-      return null;
-    } catch (e) {
-      print("No interview date found. Also $e");
-      return null;
-    }
-  }
-
-  static Future<String?> getConfidenceLevel(
-    int index,
-    Map<String, Map<String, dynamic>>? savedDocData,
-  ) async {
-    final userId = _auth.currentUser?.uid;
-    if (savedDocData == null || userId == null) {
-      return null;
-    }
-
-    try {
-      String? jobData =
-          await savedDocData[index.toString()]?["confidenceLevel"];
-      return jobData;
-    } catch (e) {
-      print("No confidence level found.");
-      return null;
-    }
-  }
-
-  // used to make all collection data for a user's saved jobs local
-  static Future<Map<String, Map<String, dynamic>>> getSavedJobData() async {
-    final userId = _auth.currentUser?.uid;
-    if (userId == null) {
-      return Future.value(null);
-    }
-
-    try {
-      final QuerySnapshot<Map<String, dynamic>> snapshot = await _firestore
-          .collection("users")
-          .doc(userId)
-          .collection("savedJobs")
-          .get();
-      return {for (final doc in snapshot.docs) doc.id: doc.data()};
-    } catch (e) {
-      return Future.value(null);
-    }
-  }
+// Each dataset keeps its own filter selection when switching search modes.
+class JobFilters {
+  JobFilters({
+    this.location,
+    this.experience,
+    this.education,
+    this.year,
+    this.primarySkill,
+    this.aiRisk,
+    this.savedOnly = false,
+  });
+  String? location, experience, education, year, primarySkill, aiRisk;
+  bool savedOnly;
+  int get count =>
+      [
+        location,
+        experience,
+        education,
+        year,
+        primarySkill,
+        aiRisk,
+      ].whereType<String>().length +
+      (savedOnly ? 1 : 0);
+  bool matches(SearchableJob job) =>
+      (location == null || job.location == location) &&
+      (experience == null || job.experience == experience) &&
+      (education == null || job.education == education) &&
+      (year == null || job.year == year) &&
+      (primarySkill == null || job.primarySkill == primarySkill) &&
+      (aiRisk == null || job.aiRisk == aiRisk) &&
+      (!savedOnly || job.isSaved);
+  JobFilters copy() => JobFilters(
+    location: location,
+    experience: experience,
+    education: education,
+    year: year,
+    primarySkill: primarySkill,
+    aiRisk: aiRisk,
+    savedOnly: savedOnly,
+  );
 }
