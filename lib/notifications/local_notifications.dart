@@ -6,11 +6,10 @@ final _plugin = FlutterLocalNotificationsPlugin();
 Future<void>? _initFuture;
 
 enum NotificationKind {
-    sleepBased('sleep_based', 'Sleep Check-in', 'Reminder to take accountablility of sleep'),
+    birday('birthday', 'Birthday', 'Happy Birthday!'),
+    interviewTimes('reminder', 'Interview Reminder', 'you have an interview soon');
     // centered around when you wake up/go to sleep. Reminder to actually track your sleep
-    awareness('articles', 'Sleep Knowledge', 'interesting things to share'),
     // centered around being able to send auidence news and pertanent information about sleep!
-    auth('auth', 'User events', 'user login, account creation, etc');
 // any others...?
 
     const NotificationKind(this.channelId, this.channelName, this.description);

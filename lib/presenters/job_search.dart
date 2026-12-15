@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/job_search.dart';
+import '../notifications/local_notifications.dart';
 
 import 'package:csv/csv.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -91,8 +92,15 @@ class JobSearchPresenter {
 
   Future<void> editInterviewDate(int index, DateTime interviewDate) async {
     await SearchableJob.editInterviewDate(index, interviewDate);
-    jobs.firstWhere((test) => test.index == index).interviewDate =
-        interviewDate;
+    final job = jobs.firstWhere((test) => test.index == index);
+    job.interviewDate = interviewDate;
+
+    final notificationId = 10000 + index;
+    if (interviewDate.isAfter(DateTime.now())) {
+    await scheduleReminder(id: notificationId, kind: NotificationKind.interviewTimes, when: interviewDate, title: "Interview Reminder", body: 'You have an interview with ${job.companyName} today!');
+    } else {
+    await cancelReminder(notificationId);
+    }
   }
 
   Future<void> editConfidenceLevel(int index, String confidenceLevel) async {
