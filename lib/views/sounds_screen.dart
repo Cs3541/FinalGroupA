@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../presenters/sound_presenter.dart';
 import '../models/sound_model.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import 'profile_screen.dart';
 
 class SoundsScreen extends StatefulWidget {
   const SoundsScreen({super.key});
@@ -82,9 +83,19 @@ class SoundsScreen extends StatefulWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Interview Sounds'),
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        actions: [IconButton(
+                icon: const Icon(Icons.account_circle),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => ProfileScreen()),
+                ),
+              ),],
       ),
 
       body: SingleChildScrollView(
