@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../models/job_search.dart';
+import '../models/practice.dart';
 import '../notifications/local_notifications.dart';
 
 class JobSearchPresenter extends ChangeNotifier {
@@ -120,6 +121,7 @@ class JobSearchPresenter extends ChangeNotifier {
           job.isSaved = data?['isSaved'] == true;
           job.interviewDate = (data?['interviewDate'] as Timestamp?)?.toDate();
           job.interviewCompany = data?['interviewCompany'] as String?;
+          job.practice = PracticeSettings.read(data?['practice']);
           job.confidenceLevel = data?['confidenceLevel'] as String?;
         }
         loading = false;
@@ -159,25 +161,30 @@ class JobSearchPresenter extends ChangeNotifier {
     DateTime? appointment,
     String? company,
     String? confidence,
-  }) async { 
-   await _repository.save(
-    job,
-    appointment: appointment,
-    company: company,
-    confidence: confidence,
-  );
-    if (appointment != null && appointment.isAfter(DateTime.now())) {
-    final notificationId = _notificationId(job);
-    
-    await scheduleReminder(
-        id: notificationId,
-        kind: NotificationKind.interviewTimes,
-        when: appointment.subtract(const Duration(hours: 1)),
-        title: "interview Reminder",
-        body: 'You have an interview with ${company ?? job.companyName} today!',
+    PracticeSettings? practice,
+  }) async {
+    await _repository.save(
+      job,
+      appointment: appointment,
+      company: company,
+      confidence: confidence,
+      practice: practice,
     );
+    if (appointment == null) return;
+    final notificationId = _notificationId(job);
+    final when = appointment.subtract(const Duration(hours: 1));
+    if (!when.isAfter(DateTime.now())) {
+      await cancelReminder(notificationId);
+      return;
     }
-}
+    await scheduleReminder(
+      id: notificationId,
+      kind: NotificationKind.interviewTimes,
+      when: when,
+      title: 'Interview reminder',
+      body: 'You have an interview with ${company ?? job.companyName} today!',
+    );
+  }
 
   Future<void> remove(SearchableJob job) async { 
     await _repository.remove(job);

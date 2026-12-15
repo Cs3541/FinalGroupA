@@ -68,20 +68,6 @@ class _JobTrackerScreenState extends State<JobTrackerScreen> {
                         onPressed: _reload,
                         child: const Text('Retry'),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          assignment.salary,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () async {
-                          await _editJob(index, assignment.index);
-                          setState(() {});
-                        },
-                        icon: const Icon(Icons.edit),
-                      ),
                     ],
                   ),
                 )

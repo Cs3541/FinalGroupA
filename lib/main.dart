@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import './notifications/local_notifications.dart';
 import './notifications/notification_pool.dart';
+import 'notifications/practice_reminders.dart';
 import 'views/login_screen.dart';
 import 'views/main_navigation_screen.dart';
 
@@ -14,6 +15,7 @@ void main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await initializeLocalNotifications();
+  watchPracticeReminders();
   runApp(const MyApp());
 }
 

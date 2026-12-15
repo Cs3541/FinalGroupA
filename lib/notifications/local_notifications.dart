@@ -6,6 +6,7 @@ final _plugin = FlutterLocalNotificationsPlugin();
 Future<void>? _initFuture;
 
 enum NotificationKind {
+    practice('practice', 'Interview practice', 'Practice before an interview'),
     birday('birthday', 'Birthday', 'Happy Birthday!'),
     interviewTimes('reminder', 'Interview Reminder', 'you have an interview soon');
     // centered around when you wake up/go to sleep. Reminder to actually track your sleep
@@ -63,6 +64,7 @@ Future<void> showNotification({
 
 Future<void> scheduleReminder({
     required int id,
+    String? payload,
     required NotificationKind kind,
     required DateTime when,
     String title = 'Reminder',
@@ -73,6 +75,7 @@ Future<void> scheduleReminder({
   }
   if (!await requestNotificationPermission()) return;
   await _plugin.zonedSchedule(
+    payload: payload,
     id: id,
     title: title,
     body: body,
@@ -83,3 +86,6 @@ Future<void> scheduleReminder({
 }
 
 Future<void> cancelReminder(int id) => _plugin.cancel(id: id);
+
+Future<List<PendingNotificationRequest>> pendingReminders() =>
+    _plugin.pendingNotificationRequests();
